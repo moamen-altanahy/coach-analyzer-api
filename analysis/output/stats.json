@@ -1,0 +1,1550 @@
+{
+  "meta": {
+    "source": "Wikipedia: List of Premier League managers",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_Premier_League_managers",
+    "revision_id": "1386085327",
+    "source_up_to_date_as_of": "18 November 2026",
+    "scraped_on": "2026-12-04"
+  },
+  "summary": {
+    "stints": 521,
+    "coaches": 306,
+    "clubs": 51,
+    "caretaker_stints": 122,
+    "current_stints": 20,
+    "median_permanent_stint_days": 586.0,
+    "mean_permanent_stint_days": 861.3,
+    "earliest_stint_start": "1975-01-06",
+    "latest_stint_start": "2026-11-18"
+  },
+  "most_stints_per_coach": [
+    {
+      "coach_id": 40,
+      "coach": "Sam Allardyce",
+      "stints": 9,
+      "clubs": 9,
+      "total_days": 5960
+    },
+    {
+      "coach_id": 35,
+      "coach": "Roy Hodgson",
+      "stints": 7,
+      "clubs": 6,
+      "total_days": 3898
+    },
+    {
+      "coach_id": 38,
+      "coach": "Mark Hughes",
+      "stints": 6,
+      "clubs": 6,
+      "total_days": 4491
+    },
+    {
+      "coach_id": 222,
+      "coach": "Harry Redknapp",
+      "stints": 6,
+      "clubs": 5,
+      "total_days": 6979
+    },
+    {
+      "coach_id": 128,
+      "coach": "David Moyes",
+      "stints": 6,
+      "clubs": 4,
+      "total_days": 7208
+    },
+    {
+      "coach_id": 31,
+      "coach": "Steve Bruce",
+      "stints": 5,
+      "clubs": 5,
+      "total_days": 5968
+    },
+    {
+      "coach_id": 75,
+      "coach": "Alan Pardew",
+      "stints": 5,
+      "clubs": 5,
+      "total_days": 4175
+    },
+    {
+      "coach_id": 60,
+      "coach": "Chris Hughton",
+      "stints": 5,
+      "clubs": 4,
+      "total_days": 2869
+    },
+    {
+      "coach_id": 9,
+      "coach": "Ron Atkinson",
+      "stints": 4,
+      "clubs": 4,
+      "total_days": 2190
+    },
+    {
+      "coach_id": 37,
+      "coach": "Graeme Souness",
+      "stints": 4,
+      "clubs": 4,
+      "total_days": 3495
+    }
+  ],
+  "most_clubs_per_coach": [
+    {
+      "coach_id": 40,
+      "coach": "Sam Allardyce",
+      "stints": 9,
+      "clubs": 9,
+      "total_days": 5960
+    },
+    {
+      "coach_id": 35,
+      "coach": "Roy Hodgson",
+      "stints": 7,
+      "clubs": 6,
+      "total_days": 3898
+    },
+    {
+      "coach_id": 38,
+      "coach": "Mark Hughes",
+      "stints": 6,
+      "clubs": 6,
+      "total_days": 4491
+    },
+    {
+      "coach_id": 222,
+      "coach": "Harry Redknapp",
+      "stints": 6,
+      "clubs": 5,
+      "total_days": 6979
+    },
+    {
+      "coach_id": 31,
+      "coach": "Steve Bruce",
+      "stints": 5,
+      "clubs": 5,
+      "total_days": 5968
+    },
+    {
+      "coach_id": 75,
+      "coach": "Alan Pardew",
+      "stints": 5,
+      "clubs": 5,
+      "total_days": 4175
+    },
+    {
+      "coach_id": 128,
+      "coach": "David Moyes",
+      "stints": 6,
+      "clubs": 4,
+      "total_days": 7208
+    },
+    {
+      "coach_id": 60,
+      "coach": "Chris Hughton",
+      "stints": 5,
+      "clubs": 4,
+      "total_days": 2869
+    },
+    {
+      "coach_id": 9,
+      "coach": "Ron Atkinson",
+      "stints": 4,
+      "clubs": 4,
+      "total_days": 2190
+    },
+    {
+      "coach_id": 37,
+      "coach": "Graeme Souness",
+      "stints": 4,
+      "clubs": 4,
+      "total_days": 3495
+    }
+  ],
+  "longest_stints": [
+    {
+      "coach": "Alex Ferguson",
+      "club": "Manchester United",
+      "start_date": "1986-11-06T00:00:00.000",
+      "end_date": "2013-06-01",
+      "duration_days": 9704,
+      "is_current": 0
+    },
+    {
+      "coach": "Ars\u00e8ne Wenger",
+      "club": "Arsenal",
+      "start_date": "1996-10-01T00:00:00.000",
+      "end_date": "2018-05-13",
+      "duration_days": 7894,
+      "is_current": 0
+    },
+    {
+      "coach": "Brian Clough",
+      "club": "Nottingham Forest",
+      "start_date": "1975-01-06T00:00:00.000",
+      "end_date": "1993-05-08",
+      "duration_days": 6697,
+      "is_current": 0
+    },
+    {
+      "coach": "Alan Curbishley",
+      "club": "Charlton Athletic",
+      "start_date": "1991-07-24T00:00:00.000",
+      "end_date": "2006-05-08",
+      "duration_days": 5402,
+      "is_current": 0
+    },
+    {
+      "coach": "Joe Royle",
+      "club": "Oldham Athletic",
+      "start_date": "1982-07-14T00:00:00.000",
+      "end_date": "1994-11-10",
+      "duration_days": 4502,
+      "is_current": 0
+    },
+    {
+      "coach": "David Moyes",
+      "club": "Everton",
+      "start_date": "2002-03-15T00:00:00.000",
+      "end_date": "2013-06-01",
+      "duration_days": 4096,
+      "is_current": 0
+    },
+    {
+      "coach": "Pep Guardiola",
+      "club": "Manchester City",
+      "start_date": "2016-07-01T00:00:00.000",
+      "end_date": "2026-05-24",
+      "duration_days": 3614,
+      "is_current": 0
+    },
+    {
+      "coach": "Sean Dyche",
+      "club": "Burnley",
+      "start_date": "2012-10-30T00:00:00.000",
+      "end_date": "2022-04-15",
+      "duration_days": 3454,
+      "is_current": 0
+    },
+    {
+      "coach": "Steve Coppell",
+      "club": "Crystal Palace",
+      "start_date": "1984-06-03T00:00:00.000",
+      "end_date": "1993-05-17",
+      "duration_days": 3270,
+      "is_current": 0
+    },
+    {
+      "coach": "George Graham",
+      "club": "Arsenal",
+      "start_date": "1986-05-14T00:00:00.000",
+      "end_date": "1995-02-21",
+      "duration_days": 3205,
+      "is_current": 0
+    }
+  ],
+  "shortest_permanent_stints": [
+    {
+      "coach": "Mauricio Pochettino",
+      "club": "Manchester United",
+      "start_date": "2026-11-18T00:00:00.000",
+      "end_date": null,
+      "duration_days": 15
+    },
+    {
+      "coach": "Thomas Frank",
+      "club": "Crystal Palace",
+      "start_date": "2026-11-16T00:00:00.000",
+      "end_date": null,
+      "duration_days": 17
+    },
+    {
+      "coach": "Sam Allardyce",
+      "club": "Leeds United",
+      "start_date": "2023-05-03T00:00:00.000",
+      "end_date": "2023-06-02",
+      "duration_days": 30
+    },
+    {
+      "coach": "Ange Postecoglou",
+      "club": "Nottingham Forest",
+      "start_date": "2025-09-09T00:00:00.000",
+      "end_date": "2025-10-18",
+      "duration_days": 39
+    },
+    {
+      "coach": "Les Reed",
+      "club": "Charlton Athletic",
+      "start_date": "2006-11-14T00:00:00.000",
+      "end_date": "2006-12-24",
+      "duration_days": 40
+    },
+    {
+      "coach": "Igor Tudor",
+      "club": "Tottenham Hotspur",
+      "start_date": "2026-02-14T00:00:00.000",
+      "end_date": "2026-03-29",
+      "duration_days": 43
+    },
+    {
+      "coach": "Alan Shearer",
+      "club": "Newcastle United",
+      "start_date": "2009-04-01T00:00:00.000",
+      "end_date": "2009-05-24",
+      "duration_days": 53
+    },
+    {
+      "coach": "Iain Dowie",
+      "club": "Hull City",
+      "start_date": "2010-03-17T00:00:00.000",
+      "end_date": "2010-05-09",
+      "duration_days": 53
+    },
+    {
+      "coach": "Dean Smith",
+      "club": "Leicester City",
+      "start_date": "2023-04-10T00:00:00.000",
+      "end_date": "2023-06-16",
+      "duration_days": 67
+    },
+    {
+      "coach": "Javi Gracia",
+      "club": "Leeds United",
+      "start_date": "2023-02-21T00:00:00.000",
+      "end_date": "2023-05-03",
+      "duration_days": 71
+    }
+  ],
+  "clubs_most_coaches": [
+    {
+      "club_id": 15,
+      "club": "Chelsea",
+      "stints": 33,
+      "coaches": 28,
+      "caretaker_stints": 12,
+      "avg_permanent_stint_days": 573.0
+    },
+    {
+      "club_id": 45,
+      "club": "Tottenham Hotspur",
+      "stints": 31,
+      "coaches": 27,
+      "caretaker_stints": 11,
+      "avg_permanent_stint_days": 604.0
+    },
+    {
+      "club_id": 40,
+      "club": "Southampton",
+      "stints": 27,
+      "coaches": 24,
+      "caretaker_stints": 5,
+      "avg_permanent_stint_days": 474.0
+    },
+    {
+      "club_id": 2,
+      "club": "Aston Villa",
+      "stints": 23,
+      "coaches": 22,
+      "caretaker_stints": 9,
+      "avg_permanent_stint_days": 850.0
+    },
+    {
+      "club_id": 31,
+      "club": "Newcastle United",
+      "stints": 25,
+      "coaches": 21,
+      "caretaker_stints": 7,
+      "avg_permanent_stint_days": 700.0
+    },
+    {
+      "club_id": 17,
+      "club": "Crystal Palace",
+      "stints": 25,
+      "coaches": 20,
+      "caretaker_stints": 9,
+      "avg_permanent_stint_days": 640.0
+    },
+    {
+      "club_id": 25,
+      "club": "Leicester City",
+      "stints": 21,
+      "coaches": 19,
+      "caretaker_stints": 7,
+      "avg_permanent_stint_days": 671.0
+    },
+    {
+      "club_id": 19,
+      "club": "Everton",
+      "stints": 22,
+      "coaches": 18,
+      "caretaker_stints": 7,
+      "avg_permanent_stint_days": 859.0
+    },
+    {
+      "club_id": 47,
+      "club": "West Bromwich Albion",
+      "stints": 18,
+      "coaches": 17,
+      "caretaker_stints": 5,
+      "avg_permanent_stint_days": 576.0
+    },
+    {
+      "club_id": 48,
+      "club": "West Ham United",
+      "stints": 18,
+      "coaches": 16,
+      "caretaker_stints": 3,
+      "avg_permanent_stint_days": 873.0
+    }
+  ],
+  "clubs_all": [
+    {
+      "club_id": 15,
+      "club": "Chelsea",
+      "stints": 33,
+      "coaches": 28,
+      "caretaker_stints": 12,
+      "avg_permanent_stint_days": 573.0
+    },
+    {
+      "club_id": 45,
+      "club": "Tottenham Hotspur",
+      "stints": 31,
+      "coaches": 27,
+      "caretaker_stints": 11,
+      "avg_permanent_stint_days": 604.0
+    },
+    {
+      "club_id": 40,
+      "club": "Southampton",
+      "stints": 27,
+      "coaches": 24,
+      "caretaker_stints": 5,
+      "avg_permanent_stint_days": 474.0
+    },
+    {
+      "club_id": 2,
+      "club": "Aston Villa",
+      "stints": 23,
+      "coaches": 22,
+      "caretaker_stints": 9,
+      "avg_permanent_stint_days": 850.0
+    },
+    {
+      "club_id": 31,
+      "club": "Newcastle United",
+      "stints": 25,
+      "coaches": 21,
+      "caretaker_stints": 7,
+      "avg_permanent_stint_days": 700.0
+    },
+    {
+      "club_id": 17,
+      "club": "Crystal Palace",
+      "stints": 25,
+      "coaches": 20,
+      "caretaker_stints": 9,
+      "avg_permanent_stint_days": 640.0
+    },
+    {
+      "club_id": 25,
+      "club": "Leicester City",
+      "stints": 21,
+      "coaches": 19,
+      "caretaker_stints": 7,
+      "avg_permanent_stint_days": 671.0
+    },
+    {
+      "club_id": 19,
+      "club": "Everton",
+      "stints": 22,
+      "coaches": 18,
+      "caretaker_stints": 7,
+      "avg_permanent_stint_days": 859.0
+    },
+    {
+      "club_id": 47,
+      "club": "West Bromwich Albion",
+      "stints": 18,
+      "coaches": 17,
+      "caretaker_stints": 5,
+      "avg_permanent_stint_days": 576.0
+    },
+    {
+      "club_id": 48,
+      "club": "West Ham United",
+      "stints": 18,
+      "coaches": 16,
+      "caretaker_stints": 3,
+      "avg_permanent_stint_days": 873.0
+    },
+    {
+      "club_id": 28,
+      "club": "Manchester City",
+      "stints": 14,
+      "coaches": 14,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 1037.0
+    },
+    {
+      "club_id": 20,
+      "club": "Fulham",
+      "stints": 15,
+      "coaches": 14,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 700.0
+    },
+    {
+      "club_id": 42,
+      "club": "Sunderland",
+      "stints": 15,
+      "coaches": 14,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 674.0
+    },
+    {
+      "club_id": 29,
+      "club": "Manchester United",
+      "stints": 14,
+      "coaches": 13,
+      "caretaker_stints": 5,
+      "avg_permanent_stint_days": 1592.0
+    },
+    {
+      "club_id": 24,
+      "club": "Leeds United",
+      "stints": 12,
+      "coaches": 12,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 854.0
+    },
+    {
+      "club_id": 33,
+      "club": "Nottingham Forest",
+      "stints": 12,
+      "coaches": 12,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 1063.0
+    },
+    {
+      "club_id": 26,
+      "club": "Liverpool",
+      "stints": 12,
+      "coaches": 11,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 1173.0
+    },
+    {
+      "club_id": 51,
+      "club": "Wolverhampton Wanderers",
+      "stints": 11,
+      "coaches": 11,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 753.0
+    },
+    {
+      "club_id": 46,
+      "club": "Watford",
+      "stints": 13,
+      "coaches": 11,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 506.0
+    },
+    {
+      "club_id": 5,
+      "club": "Blackburn Rovers",
+      "stints": 10,
+      "coaches": 10,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 748.0
+    },
+    {
+      "club_id": 32,
+      "club": "Norwich City",
+      "stints": 9,
+      "coaches": 9,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 889.0
+    },
+    {
+      "club_id": 43,
+      "club": "Swansea City",
+      "stints": 10,
+      "coaches": 9,
+      "caretaker_stints": 3,
+      "avg_permanent_stint_days": 399.0
+    },
+    {
+      "club_id": 36,
+      "club": "Queens Park Rangers",
+      "stints": 8,
+      "coaches": 8,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 665.0
+    },
+    {
+      "club_id": 1,
+      "club": "Arsenal",
+      "stints": 9,
+      "coaches": 8,
+      "caretaker_stints": 4,
+      "avg_permanent_stint_days": 2925.0
+    },
+    {
+      "club_id": 7,
+      "club": "Bolton Wanderers",
+      "stints": 7,
+      "coaches": 7,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 1044.0
+    },
+    {
+      "club_id": 30,
+      "club": "Middlesbrough",
+      "stints": 7,
+      "coaches": 7,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 1310.0
+    },
+    {
+      "club_id": 35,
+      "club": "Portsmouth",
+      "stints": 9,
+      "coaches": 7,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 419.0
+    },
+    {
+      "club_id": 22,
+      "club": "Hull City",
+      "stints": 6,
+      "coaches": 6,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 600.0
+    },
+    {
+      "club_id": 23,
+      "club": "Ipswich Town",
+      "stints": 6,
+      "coaches": 6,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 1578.0
+    },
+    {
+      "club_id": 12,
+      "club": "Burnley",
+      "stints": 7,
+      "coaches": 6,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 1191.0
+    },
+    {
+      "club_id": 18,
+      "club": "Derby County",
+      "stints": 6,
+      "coaches": 6,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 752.0
+    },
+    {
+      "club_id": 8,
+      "club": "Bournemouth",
+      "stints": 5,
+      "coaches": 5,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 965.0
+    },
+    {
+      "club_id": 16,
+      "club": "Coventry City",
+      "stints": 5,
+      "coaches": 5,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 820.0
+    },
+    {
+      "club_id": 39,
+      "club": "Sheffield Wednesday",
+      "stints": 6,
+      "coaches": 5,
+      "caretaker_stints": 2,
+      "avg_permanent_stint_days": 781.0
+    },
+    {
+      "club_id": 49,
+      "club": "Wigan Athletic",
+      "stints": 5,
+      "coaches": 5,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 1084.0
+    },
+    {
+      "club_id": 41,
+      "club": "Stoke City",
+      "stints": 4,
+      "coaches": 4,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 1446.0
+    },
+    {
+      "club_id": 38,
+      "club": "Sheffield United",
+      "stints": 6,
+      "coaches": 4,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 1738.0
+    },
+    {
+      "club_id": 9,
+      "club": "Bradford City",
+      "stints": 4,
+      "coaches": 4,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 478.0
+    },
+    {
+      "club_id": 13,
+      "club": "Cardiff City",
+      "stints": 4,
+      "coaches": 4,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 772.0
+    },
+    {
+      "club_id": 11,
+      "club": "Brighton & Hove Albion",
+      "stints": 4,
+      "coaches": 4,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 1306.0
+    },
+    {
+      "club_id": 14,
+      "club": "Charlton Athletic",
+      "stints": 4,
+      "coaches": 4,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 1577.0
+    },
+    {
+      "club_id": 21,
+      "club": "Huddersfield Town",
+      "stints": 3,
+      "coaches": 3,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 684.0
+    },
+    {
+      "club_id": 4,
+      "club": "Birmingham City",
+      "stints": 3,
+      "coaches": 3,
+      "caretaker_stints": 1,
+      "avg_permanent_stint_days": 1834.0
+    },
+    {
+      "club_id": 50,
+      "club": "Wimbledon",
+      "stints": 3,
+      "coaches": 3,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 1250.0
+    },
+    {
+      "club_id": 37,
+      "club": "Reading",
+      "stints": 3,
+      "coaches": 3,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 1284.0
+    },
+    {
+      "club_id": 10,
+      "club": "Brentford",
+      "stints": 2,
+      "coaches": 2,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 1478.0
+    },
+    {
+      "club_id": 3,
+      "club": "Barnsley",
+      "stints": 1,
+      "coaches": 1,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 1496.0
+    },
+    {
+      "club_id": 6,
+      "club": "Blackpool",
+      "stints": 1,
+      "coaches": 1,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 1262.0
+    },
+    {
+      "club_id": 27,
+      "club": "Luton Town",
+      "stints": 1,
+      "coaches": 1,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 784.0
+    },
+    {
+      "club_id": 34,
+      "club": "Oldham Athletic",
+      "stints": 1,
+      "coaches": 1,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 4502.0
+    },
+    {
+      "club_id": 44,
+      "club": "Swindon Town",
+      "stints": 1,
+      "coaches": 1,
+      "caretaker_stints": 0,
+      "avg_permanent_stint_days": 535.0
+    }
+  ],
+  "by_decade": [
+    {
+      "decade": 1970,
+      "stints_started": 1,
+      "median_permanent_days": 6697.0
+    },
+    {
+      "decade": 1980,
+      "stints_started": 6,
+      "median_permanent_days": 3237.5
+    },
+    {
+      "decade": 1990,
+      "stints_started": 104,
+      "median_permanent_days": 943.0
+    },
+    {
+      "decade": 2000,
+      "stints_started": 131,
+      "median_permanent_days": 717.5
+    },
+    {
+      "decade": 2010,
+      "stints_started": 168,
+      "median_permanent_days": 527.5
+    },
+    {
+      "decade": 2020,
+      "stints_started": 111,
+      "median_permanent_days": 325.0
+    }
+  ],
+  "coach_nationalities": [
+    {
+      "nationality": "England",
+      "coaches": 138
+    },
+    {
+      "nationality": "Scotland",
+      "coaches": 40
+    },
+    {
+      "nationality": "Spain",
+      "coaches": 17
+    },
+    {
+      "nationality": "Italy",
+      "coaches": 15
+    },
+    {
+      "nationality": "Wales",
+      "coaches": 12
+    },
+    {
+      "nationality": "Netherlands",
+      "coaches": 11
+    },
+    {
+      "nationality": "France",
+      "coaches": 10
+    },
+    {
+      "nationality": "Germany",
+      "coaches": 9
+    },
+    {
+      "nationality": "Northern Ireland",
+      "coaches": 8
+    },
+    {
+      "nationality": "Portugal",
+      "coaches": 8
+    }
+  ],
+  "club_stability": [
+    {
+      "club": "Bradford City",
+      "coaches": 4,
+      "seasons": 3,
+      "coaches_per_season": 1.33,
+      "median_permanent_stint_days": 399.0,
+      "caretaker_share_pct": 25.0
+    },
+    {
+      "club": "Swansea City",
+      "coaches": 9,
+      "seasons": 8,
+      "coaches_per_season": 1.12,
+      "median_permanent_stint_days": 351.0,
+      "caretaker_share_pct": 30.0
+    },
+    {
+      "club": "Blackpool",
+      "coaches": 1,
+      "seasons": 1,
+      "coaches_per_season": 1.0,
+      "median_permanent_stint_days": 1262.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Oldham Athletic",
+      "coaches": 1,
+      "seasons": 1,
+      "coaches_per_season": 1.0,
+      "median_permanent_stint_days": 4502.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Swindon Town",
+      "coaches": 1,
+      "seasons": 1,
+      "coaches_per_season": 1.0,
+      "median_permanent_stint_days": 535.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Luton Town",
+      "coaches": 1,
+      "seasons": 1,
+      "coaches_per_season": 1.0,
+      "median_permanent_stint_days": 784.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Barnsley",
+      "coaches": 1,
+      "seasons": 1,
+      "coaches_per_season": 1.0,
+      "median_permanent_stint_days": 1496.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Portsmouth",
+      "coaches": 7,
+      "seasons": 8,
+      "coaches_per_season": 0.88,
+      "median_permanent_stint_days": 231.0,
+      "caretaker_share_pct": 22.2
+    },
+    {
+      "club": "West Bromwich Albion",
+      "coaches": 17,
+      "seasons": 21,
+      "coaches_per_season": 0.81,
+      "median_permanent_stint_days": 552.0,
+      "caretaker_share_pct": 27.8
+    },
+    {
+      "club": "Chelsea",
+      "coaches": 28,
+      "seasons": 36,
+      "coaches_per_season": 0.78,
+      "median_permanent_stint_days": 571.0,
+      "caretaker_share_pct": 36.4
+    },
+    {
+      "club": "Tottenham Hotspur",
+      "coaches": 27,
+      "seasons": 35,
+      "coaches_per_season": 0.77,
+      "median_permanent_stint_days": 504.5,
+      "caretaker_share_pct": 35.5
+    },
+    {
+      "club": "Southampton",
+      "coaches": 24,
+      "seasons": 35,
+      "coaches_per_season": 0.69,
+      "median_permanent_stint_days": 354.0,
+      "caretaker_share_pct": 18.5
+    },
+    {
+      "club": "Aston Villa",
+      "coaches": 22,
+      "seasons": 32,
+      "coaches_per_season": 0.69,
+      "median_permanent_stint_days": 1054.5,
+      "caretaker_share_pct": 39.1
+    },
+    {
+      "club": "Cardiff City",
+      "coaches": 4,
+      "seasons": 6,
+      "coaches_per_season": 0.67,
+      "median_permanent_stint_days": 924.0,
+      "caretaker_share_pct": 25.0
+    },
+    {
+      "club": "Newcastle United",
+      "coaches": 21,
+      "seasons": 35,
+      "coaches_per_season": 0.6,
+      "median_permanent_stint_days": 482.5,
+      "caretaker_share_pct": 28.0
+    },
+    {
+      "club": "Huddersfield Town",
+      "coaches": 3,
+      "seasons": 5,
+      "coaches_per_season": 0.6,
+      "median_permanent_stint_days": 684.5,
+      "caretaker_share_pct": 33.3
+    },
+    {
+      "club": "Wigan Athletic",
+      "coaches": 5,
+      "seasons": 9,
+      "coaches_per_season": 0.56,
+      "median_permanent_stint_days": 999.0,
+      "caretaker_share_pct": 20.0
+    },
+    {
+      "club": "Leicester City",
+      "coaches": 19,
+      "seasons": 34,
+      "coaches_per_season": 0.56,
+      "median_permanent_stint_days": 481.0,
+      "caretaker_share_pct": 33.3
+    },
+    {
+      "club": "Fulham",
+      "coaches": 14,
+      "seasons": 27,
+      "coaches_per_season": 0.52,
+      "median_permanent_stint_days": 851.0,
+      "caretaker_share_pct": 13.3
+    },
+    {
+      "club": "Blackburn Rovers",
+      "coaches": 10,
+      "seasons": 20,
+      "coaches_per_season": 0.5,
+      "median_permanent_stint_days": 596.5,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Sheffield Wednesday",
+      "coaches": 5,
+      "seasons": 10,
+      "coaches_per_season": 0.5,
+      "median_permanent_stint_days": 748.5,
+      "caretaker_share_pct": 33.3
+    },
+    {
+      "club": "Everton",
+      "coaches": 18,
+      "seasons": 36,
+      "coaches_per_season": 0.5,
+      "median_permanent_stint_days": 553.0,
+      "caretaker_share_pct": 31.8
+    },
+    {
+      "club": "Crystal Palace",
+      "coaches": 20,
+      "seasons": 43,
+      "coaches_per_season": 0.47,
+      "median_permanent_stint_days": 366.5,
+      "caretaker_share_pct": 36.0
+    },
+    {
+      "club": "Sunderland",
+      "coaches": 14,
+      "seasons": 30,
+      "coaches_per_season": 0.47,
+      "median_permanent_stint_days": 483.0,
+      "caretaker_share_pct": 13.3
+    },
+    {
+      "club": "Derby County",
+      "coaches": 6,
+      "seasons": 13,
+      "coaches_per_season": 0.46,
+      "median_permanent_stint_days": 415.0,
+      "caretaker_share_pct": 16.7
+    },
+    {
+      "club": "West Ham United",
+      "coaches": 16,
+      "seasons": 36,
+      "coaches_per_season": 0.44,
+      "median_permanent_stint_days": 630.0,
+      "caretaker_share_pct": 16.7
+    },
+    {
+      "club": "Wolverhampton Wanderers",
+      "coaches": 11,
+      "seasons": 25,
+      "coaches_per_season": 0.44,
+      "median_permanent_stint_days": 480.0,
+      "caretaker_share_pct": 18.2
+    },
+    {
+      "club": "Bolton Wanderers",
+      "coaches": 7,
+      "seasons": 16,
+      "coaches_per_season": 0.44,
+      "median_permanent_stint_days": 901.0,
+      "caretaker_share_pct": 14.3
+    },
+    {
+      "club": "Birmingham City",
+      "coaches": 3,
+      "seasons": 7,
+      "coaches_per_season": 0.43,
+      "median_permanent_stint_days": 1834.0,
+      "caretaker_share_pct": 33.3
+    },
+    {
+      "club": "Watford",
+      "coaches": 11,
+      "seasons": 27,
+      "coaches_per_season": 0.41,
+      "median_permanent_stint_days": 287.0,
+      "caretaker_share_pct": 15.4
+    },
+    {
+      "club": "Manchester City",
+      "coaches": 14,
+      "seasons": 37,
+      "coaches_per_season": 0.38,
+      "median_permanent_stint_days": 901.5,
+      "caretaker_share_pct": 14.3
+    },
+    {
+      "club": "Brighton & Hove Albion",
+      "coaches": 4,
+      "seasons": 11,
+      "coaches_per_season": 0.36,
+      "median_permanent_stint_days": 1372.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Bournemouth",
+      "coaches": 5,
+      "seasons": 15,
+      "coaches_per_season": 0.33,
+      "median_permanent_stint_days": 428.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Leeds United",
+      "coaches": 12,
+      "seasons": 36,
+      "coaches_per_season": 0.33,
+      "median_permanent_stint_days": 547.0,
+      "caretaker_share_pct": 16.7
+    },
+    {
+      "club": "Wimbledon",
+      "coaches": 3,
+      "seasons": 9,
+      "coaches_per_season": 0.33,
+      "median_permanent_stint_days": 724.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Manchester United",
+      "coaches": 13,
+      "seasons": 41,
+      "coaches_per_season": 0.32,
+      "median_permanent_stint_days": 679.0,
+      "caretaker_share_pct": 35.7
+    },
+    {
+      "club": "Queens Park Rangers",
+      "coaches": 8,
+      "seasons": 25,
+      "coaches_per_season": 0.32,
+      "median_permanent_stint_days": 668.5,
+      "caretaker_share_pct": 25.0
+    },
+    {
+      "club": "Stoke City",
+      "coaches": 4,
+      "seasons": 13,
+      "coaches_per_season": 0.31,
+      "median_permanent_stint_days": 1682.0,
+      "caretaker_share_pct": 25.0
+    },
+    {
+      "club": "Liverpool",
+      "coaches": 11,
+      "seasons": 36,
+      "coaches_per_season": 0.31,
+      "median_permanent_stint_days": 1018.0,
+      "caretaker_share_pct": 8.3
+    },
+    {
+      "club": "Burnley",
+      "coaches": 6,
+      "seasons": 20,
+      "coaches_per_season": 0.3,
+      "median_permanent_stint_days": 715.0,
+      "caretaker_share_pct": 28.6
+    },
+    {
+      "club": "Hull City",
+      "coaches": 6,
+      "seasons": 20,
+      "coaches_per_season": 0.3,
+      "median_permanent_stint_days": 352.5,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Norwich City",
+      "coaches": 9,
+      "seasons": 30,
+      "coaches_per_season": 0.3,
+      "median_permanent_stint_days": 668.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Reading",
+      "coaches": 3,
+      "seasons": 11,
+      "coaches_per_season": 0.27,
+      "median_permanent_stint_days": 1180.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Middlesbrough",
+      "coaches": 7,
+      "seasons": 27,
+      "coaches_per_season": 0.26,
+      "median_permanent_stint_days": 1225.0,
+      "caretaker_share_pct": 14.3
+    },
+    {
+      "club": "Charlton Athletic",
+      "coaches": 4,
+      "seasons": 16,
+      "coaches_per_season": 0.25,
+      "median_permanent_stint_days": 433.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Brentford",
+      "coaches": 2,
+      "seasons": 8,
+      "coaches_per_season": 0.25,
+      "median_permanent_stint_days": 1477.5,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Arsenal",
+      "coaches": 8,
+      "seasons": 34,
+      "coaches_per_season": 0.24,
+      "median_permanent_stint_days": 2538.0,
+      "caretaker_share_pct": 44.4
+    },
+    {
+      "club": "Nottingham Forest",
+      "coaches": 12,
+      "seasons": 52,
+      "coaches_per_season": 0.23,
+      "median_permanent_stint_days": 378.5,
+      "caretaker_share_pct": 16.7
+    },
+    {
+      "club": "Ipswich Town",
+      "coaches": 6,
+      "seasons": 37,
+      "coaches_per_season": 0.16,
+      "median_permanent_stint_days": 1653.0,
+      "caretaker_share_pct": 33.3
+    },
+    {
+      "club": "Coventry City",
+      "coaches": 5,
+      "seasons": 33,
+      "coaches_per_season": 0.15,
+      "median_permanent_stint_days": 629.0,
+      "caretaker_share_pct": 0.0
+    },
+    {
+      "club": "Sheffield United",
+      "coaches": 4,
+      "seasons": 36,
+      "coaches_per_season": 0.11,
+      "median_permanent_stint_days": 1766.0,
+      "caretaker_share_pct": 16.7
+    }
+  ],
+  "coach_cohorts": [
+    {
+      "cohort": 1970,
+      "coaches": 1,
+      "median_total_days": 6697.0,
+      "one_stint_share_pct": 100.0,
+      "still_active_share_pct": 0.0
+    },
+    {
+      "cohort": 1980,
+      "coaches": 6,
+      "median_total_days": 5270.0,
+      "one_stint_share_pct": 16.7,
+      "still_active_share_pct": 0.0
+    },
+    {
+      "cohort": 1990,
+      "coaches": 83,
+      "median_total_days": 944.0,
+      "one_stint_share_pct": 51.8,
+      "still_active_share_pct": 0.0
+    },
+    {
+      "cohort": 2000,
+      "coaches": 75,
+      "median_total_days": 475.0,
+      "one_stint_share_pct": 54.7,
+      "still_active_share_pct": 1.3
+    },
+    {
+      "cohort": 2010,
+      "coaches": 86,
+      "median_total_days": 339.0,
+      "one_stint_share_pct": 61.6,
+      "still_active_share_pct": 7.0
+    },
+    {
+      "cohort": 2020,
+      "coaches": 55,
+      "median_total_days": 287.0,
+      "one_stint_share_pct": 65.5,
+      "still_active_share_pct": 23.6
+    }
+  ],
+  "appointments_per_year": [
+    {
+      "year": 1975,
+      "appointments": 1,
+      "caretakers": 0
+    },
+    {
+      "year": 1982,
+      "appointments": 1,
+      "caretakers": 0
+    },
+    {
+      "year": 1984,
+      "appointments": 1,
+      "caretakers": 0
+    },
+    {
+      "year": 1986,
+      "appointments": 2,
+      "caretakers": 0
+    },
+    {
+      "year": 1988,
+      "appointments": 2,
+      "caretakers": 0
+    },
+    {
+      "year": 1990,
+      "appointments": 4,
+      "caretakers": 0
+    },
+    {
+      "year": 1991,
+      "appointments": 10,
+      "caretakers": 0
+    },
+    {
+      "year": 1992,
+      "appointments": 5,
+      "caretakers": 0
+    },
+    {
+      "year": 1993,
+      "appointments": 10,
+      "caretakers": 3
+    },
+    {
+      "year": 1994,
+      "appointments": 18,
+      "caretakers": 5
+    },
+    {
+      "year": 1995,
+      "appointments": 11,
+      "caretakers": 1
+    },
+    {
+      "year": 1996,
+      "appointments": 11,
+      "caretakers": 3
+    },
+    {
+      "year": 1997,
+      "appointments": 11,
+      "caretakers": 3
+    },
+    {
+      "year": 1998,
+      "appointments": 17,
+      "caretakers": 6
+    },
+    {
+      "year": 1999,
+      "appointments": 7,
+      "caretakers": 2
+    },
+    {
+      "year": 2000,
+      "appointments": 15,
+      "caretakers": 4
+    },
+    {
+      "year": 2001,
+      "appointments": 13,
+      "caretakers": 2
+    },
+    {
+      "year": 2002,
+      "appointments": 11,
+      "caretakers": 3
+    },
+    {
+      "year": 2003,
+      "appointments": 10,
+      "caretakers": 3
+    },
+    {
+      "year": 2004,
+      "appointments": 14,
+      "caretakers": 3
+    },
+    {
+      "year": 2005,
+      "appointments": 5,
+      "caretakers": 1
+    },
+    {
+      "year": 2006,
+      "appointments": 14,
+      "caretakers": 1
+    },
+    {
+      "year": 2007,
+      "appointments": 20,
+      "caretakers": 7
+    },
+    {
+      "year": 2008,
+      "appointments": 15,
+      "caretakers": 5
+    },
+    {
+      "year": 2009,
+      "appointments": 14,
+      "caretakers": 2
+    },
+    {
+      "year": 2010,
+      "appointments": 14,
+      "caretakers": 2
+    },
+    {
+      "year": 2011,
+      "appointments": 12,
+      "caretakers": 3
+    },
+    {
+      "year": 2012,
+      "appointments": 16,
+      "caretakers": 2
+    },
+    {
+      "year": 2013,
+      "appointments": 18,
+      "caretakers": 5
+    },
+    {
+      "year": 2014,
+      "appointments": 15,
+      "caretakers": 4
+    },
+    {
+      "year": 2015,
+      "appointments": 22,
+      "caretakers": 6
+    },
+    {
+      "year": 2016,
+      "appointments": 17,
+      "caretakers": 3
+    },
+    {
+      "year": 2017,
+      "appointments": 19,
+      "caretakers": 5
+    },
+    {
+      "year": 2018,
+      "appointments": 16,
+      "caretakers": 2
+    },
+    {
+      "year": 2019,
+      "appointments": 19,
+      "caretakers": 6
+    },
+    {
+      "year": 2020,
+      "appointments": 3,
+      "caretakers": 1
+    },
+    {
+      "year": 2021,
+      "appointments": 20,
+      "caretakers": 5
+    },
+    {
+      "year": 2022,
+      "appointments": 17,
+      "caretakers": 5
+    },
+    {
+      "year": 2023,
+      "appointments": 22,
+      "caretakers": 8
+    },
+    {
+      "year": 2024,
+      "appointments": 17,
+      "caretakers": 4
+    },
+    {
+      "year": 2025,
+      "appointments": 12,
+      "caretakers": 3
+    },
+    {
+      "year": 2026,
+      "appointments": 20,
+      "caretakers": 4
+    }
+  ]
+}

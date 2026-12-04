@@ -1,0 +1,14 @@
+{
+  "name": "coach-analyzer-api",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Premier League managers API on a read-only SQLite database, with Swagger UI at /docs",
+  "main": "api/server.js",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node api/server.js",
+    "build:docs": "node scripts/build-openapi.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "dependencies": { "express": "^4.19.2", "swagger-ui-dist": "^5.36.0" }
+}
