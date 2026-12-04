@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Coach Analyzer</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
 <style>
 :root{--blue:#2563eb;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb}
 body{font-family:system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:var(--ink)}
@@ -11,16 +11,22 @@ h2{margin:2rem 0 .4rem;font-size:1.15rem}
 .cards{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.2rem 0}
 .card{border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem;min-width:130px}
 .card b{display:block;font-size:1.5rem}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem}
+.grid>*{min-width:0}
+html,body{overflow-x:hidden}
+table{display:block;overflow-x:auto}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .chartbox{border:1px solid var(--line);border-radius:8px;padding:.8rem}
 .chartbox h3{margin:.1rem 0 .6rem;font-size:.95rem}
-.chartwrap{position:relative;height:260px}
+.chartwrap{position:relative;height:260px;width:100%;min-width:0;overflow:hidden}
+.chartwrap canvas{display:block;max-width:100%}
 table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem;font-size:.92rem}
 th,td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--line)}
 .bar{background:var(--blue);height:14px;border-radius:3px}
 </style></head><body>
 <h1>Coach Analyzer</h1><div class="src" id="src">Loading…</div>
+<noscript><p>Enable JavaScript for the charts. The raw data is at <a href="api/stats">api/stats</a> and the API docs are at <a href="docs">/docs</a>.</p></noscript>
+<p class="note"><a href="docs">API docs (/docs)</a> &middot; <a href="api/health">api/health</a></p>
 <div class="cards" id="cards"></div>
 <div class="grid" id="charts">
   <div class="chartbox"><h3>Appointments per year (league-wide churn)</h3><div class="chartwrap"><canvas id="chYear"></canvas></div></div>
