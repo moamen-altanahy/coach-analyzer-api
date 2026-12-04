@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Coach Analyzer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="vendor/chart.umd.min.js"></script>
+<style>
+:root{--blue:#2563eb;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb}
+body{font-family:system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:var(--ink)}
+h1{margin-bottom:.2rem}.src{color:var(--muted);font-size:.9rem}
+h2{margin:2rem 0 .4rem;font-size:1.15rem}
+.note{color:var(--muted);font-size:.85rem;margin:.2rem 0 .6rem}
+.cards{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.2rem 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem;min-width:130px}
+.card b{display:block;font-size:1.5rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem}
+.grid>*{min-width:0}
+html,body{overflow-x:hidden}
+table{display:block;overflow-x:auto}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.chartbox{border:1px solid var(--line);border-radius:8px;padding:.8rem}
+.chartbox h3{margin:.1rem 0 .6rem;font-size:.95rem}
+.chartwrap{position:relative;height:260px;width:100%;min-width:0;overflow:hidden}
+.chartwrap canvas{display:block;max-width:100%}
+table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem;font-size:.92rem}
+th,td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--line)}
+.bar{background:var(--blue);height:14px;border-radius:3px}
+</style></head><body>
+<h1>Coach Analyzer</h1><div class="src" id="src">Loading…</div>
+<noscript><p>Enable JavaScript for the charts. Raw data: <a href="stats.json">stats.json</a>.</p></noscript>
+<p class="note">Static dashboard: every number is baked into <a href="stats.json">stats.json</a>, no server calls. The real API (Node/Express on a read-only SQLite file, 9 routes) is in the repo: <a href="https://github.com/moamen-altanahy/coach-analyzer-api">code on GitHub</a> &middot; <a href="openapi.json">openapi.json</a> &middot; <a href="https://github.com/moamen-altanahy/coach-analyzer-api/tree/main/api">api/server.js</a>.</p>
+<div class="cards" id="cards"></div>
+<div class="grid" id="charts">
+  <div class="chartbox"><h3>Appointments per year (league-wide churn)</h3><div class="chartwrap"><canvas id="chYear"></canvas></div></div>
+  <div class="chartbox"><h3>Median permanent stint by decade (tenure trend)</h3><div class="chartwrap"><canvas id="chTenure"></canvas></div></div>
+  <div class="chartbox"><h3>Highest manager turnover (coaches per season)</h3><div class="chartwrap"><canvas id="chChurn"></canvas></div></div>
+  <div class="chartbox"><h3>Managers by nationality (top 10)</h3><div class="chartwrap"><canvas id="chNat"></canvas></div></div>
+</div>
+<div id="out"></div>
+<script>
+// Data source: the Node API when present, otherwise the precomputed stats.json
+// next to this page (static demo mode, e.g. GitHub Pages).
+async function loadStats(){
+    const r = await fetch("stats.json");
+  if (!r.ok) throw new Error("no API and no stats.json found");
+  return await r.json();
+}
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const days = d => d + " d (" + (d/365.25).toFixed(1) + " y)";
+function table(title, note, cols, rows, barKey){
+  const max = barKey ? Math.max(...rows.map(r => r[barKey])) : 0;
+  return `<h2>${title}</h2>${note?`<p class="note">${note}</p>`:""}<table><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}${barKey?"<th></th>":""}</tr>` +
+    rows.map(r => `<tr>${cols.map(c=>`<td>${esc(c[2]?c[2](r[c[1]]):r[c[1]])}</td>`).join("")}` +
+    (barKey?`<td style="width:30%"><div class="bar" style="width:${100*r[barKey]/max}%"></div></td>`:"") + `</tr>`).join("") + "</table>";
+}
+function chart(id, cfg){ if (window.Chart) new Chart(document.getElementById(id), cfg); }
+(async () => {
+  const s = await loadStats();
+  const {meta, summary: sum} = s;
+  document.getElementById("src").innerHTML = `Source: <a href="${esc(meta.source_url)}">${esc(meta.source)}</a>, revision ${esc(meta.revision_id)}, page up to date as of ${esc(meta.source_up_to_date_as_of)}, scraped ${esc(meta.scraped_on)}. Premier League managers only; every figure is computed from that table.`;
+  const c = [["Stints", sum.stints],["Coaches", sum.coaches],["Clubs", sum.clubs],["Caretaker stints", sum.caretaker_stints],["Median permanent stint", days(sum.median_permanent_stint_days)]];
+  document.getElementById("cards").innerHTML = c.map(x => `<div class="card">${x[0]}<b>${esc(x[1])}</b></div>`).join("");
+
+  chart("chYear", {type:"bar", data:{labels:s.appointments_per_year.map(r=>r.year),
+    datasets:[{label:"permanent", data:s.appointments_per_year.map(r=>r.appointments - r.caretakers), backgroundColor:"#2563eb"},
+              {label:"caretaker", data:s.appointments_per_year.map(r=>r.caretakers), backgroundColor:"#f59e0b"}]},
+    options:{maintainAspectRatio:false, scales:{x:{stacked:true}, y:{stacked:true, beginAtZero:true}}}});
+  const dec = s.by_decade.filter(r => r.median_permanent_days != null);
+  chart("chTenure", {type:"bar", data:{labels:dec.map(r=>r.decade+"s"),
+    datasets:[{label:"median permanent stint (days)", data:dec.map(r=>r.median_permanent_days), backgroundColor:"#10b981"}]},
+    options:{maintainAspectRatio:false, scales:{y:{beginAtZero:true}}}});
+  const churn = s.club_stability.filter(r=>r.seasons>=5).slice(0,10);
+  chart("chChurn", {type:"bar", data:{labels:churn.map(r=>r.club),
+    datasets:[{label:"coaches per season", data:churn.map(r=>r.coaches_per_season), backgroundColor:"#ef4444"}]},
+    options:{indexAxis:"y", maintainAspectRatio:false, scales:{x:{beginAtZero:true}}}});
+  chart("chNat", {type:"doughnut", data:{labels:s.coach_nationalities.map(r=>r.nationality),
+    datasets:[{data:s.coach_nationalities.map(r=>r.coaches),
+      backgroundColor:["#2563eb","#10b981","#f59e0b","#ef4444","#8b5cf6","#06b6d4","#f97316","#84cc16","#ec4899","#64748b"]}]},
+    options:{maintainAspectRatio:false, plugins:{legend:{position:"right"}}}});
+
+  const d10 = x => String(x).slice(0,10);
+  const yrs = d => (d/365.25).toFixed(1) + " y";
+  document.getElementById("out").innerHTML =
+    table("Club stability index", "Coaches per season = manager churn rate; median permanent stint = typical tenure. Clubs with 5+ seasons shown first, sorted by churn.",
+      [["Club","club"],["Coaches","coaches"],["Seasons","seasons"],["Churn (coaches/season)","coaches_per_season"],["Median tenure","median_permanent_stint_days",yrs],["Caretaker share","caretaker_share_pct",x=>x+"%"]],
+      s.club_stability.slice(0,15), "coaches_per_season") +
+    table("Cohorts by first-stint decade", "Each manager is counted once, in the decade of his first Premier League stint. One-stint share = managers who never came back.",
+      [["Cohort","cohort",x=>x+"s"],["Managers","coaches"],["Median total PL tenure","median_total_days",yrs],["One-stint share","one_stint_share_pct",x=>x+"%"],["Still active","still_active_share_pct",x=>x+"%"]],
+      s.coach_cohorts) +
+    table("Longest permanent stints", "", [["Coach","coach"],["Club","club"],["From","start_date",d10],["To","end_date",x=>x||"present"],["Duration","duration_days",days]], s.longest_stints, "duration_days") +
+    table("Clubs with most coaches", "", [["Club","club"],["Coaches","coaches"],["Stints","stints"],["Caretaker stints","caretaker_stints"]], s.clubs_most_coaches, "coaches") +
+    table("Coaches with most stints", "", [["Coach","coach"],["Stints","stints"],["Clubs","clubs"]], s.most_stints_per_coach, "stints") +
+    table("Coaches with most different clubs", "", [["Coach","coach"],["Clubs","clubs"],["Stints","stints"]], s.most_clubs_per_coach, "clubs") +
+    table("Stints started per decade", "", [["Decade","decade"],["Stints started","stints_started"],["Median permanent stint (days)","median_permanent_days"]], s.by_decade, "stints_started");
+})().catch(e => document.getElementById("src").textContent = "Error: " + e);
+</script></body></html>

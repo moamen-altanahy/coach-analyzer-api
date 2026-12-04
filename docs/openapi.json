@@ -1,0 +1,837 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Coach Analyzer API",
+    "version": "1.0.0",
+    "description": "Premier League managers, the clubs they managed and every stint. Read-only SQLite database (521 stints, 306 coaches, 51 clubs). Source: Wikipedia, List of Premier League managers (CC BY-SA). Tap a route, press **Try it out**, then **Execute** to call the live API."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "This server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System"
+    },
+    {
+      "name": "Coaches"
+    },
+    {
+      "name": "Clubs"
+    },
+    {
+      "name": "Stints"
+    },
+    {
+      "name": "Stats"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health check with live row counts",
+        "responses": {
+          "200": {
+            "description": "Service status and database counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "status": "ok",
+                  "driver": "node:sqlite",
+                  "database": "db/coach.db",
+                  "sqlite_version": "3.54.1",
+                  "counts": {
+                    "stints": 521,
+                    "coaches": 306,
+                    "clubs": 51
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Data source and scrape date",
+        "responses": {
+          "200": {
+            "description": "Source metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "source": "Wikipedia: List of Premier League managers",
+                  "source_url": "https://en.wikipedia.org/wiki/List_of_Premier_League_managers",
+                  "revision_id": "1386085327",
+                  "source_up_to_date_as_of": "18 November 2026",
+                  "scraped_on": "2026-12-04"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/summary": {
+      "get": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "Totals, mean and median stint length",
+        "responses": {
+          "200": {
+            "description": "Summary numbers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "stints": 521,
+                  "coaches": 306,
+                  "clubs": 51,
+                  "caretaker_stints": 122,
+                  "current_stints": 20,
+                  "permanent_stints": 399,
+                  "mean_permanent_stint_days": 861.3,
+                  "median_permanent_stint_days": 586,
+                  "earliest_stint_start": "1975-01-06",
+                  "latest_stint_start": "2026-11-18"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coaches": {
+      "get": {
+        "tags": [
+          "Coaches"
+        ],
+        "summary": "Search and list coaches",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Name contains (case-insensitive)",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "example": "ferguson"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Rows to skip",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "name_desc",
+                "stints",
+                "clubs",
+                "total_days",
+                "debut",
+                "latest"
+              ],
+              "default": "name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of coaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "total": 2,
+                  "limit": 2,
+                  "offset": 0,
+                  "count": 2,
+                  "coaches": [
+                    {
+                      "id": 191,
+                      "name": "Alex Ferguson",
+                      "nationality": "Scotland",
+                      "stints": 1,
+                      "clubs": 1,
+                      "total_days": 9704,
+                      "first_start": "1986-11-06",
+                      "last_start": "1986-11-06"
+                    },
+                    {
+                      "id": 133,
+                      "name": "Duncan Ferguson",
+                      "nationality": "Scotland",
+                      "stints": 2,
+                      "clubs": 1,
+                      "total_days": 29,
+                      "first_start": "2019-12-05",
+                      "last_start": "2022-01-18"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "limit must be <= 200",
+                  "field": "limit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/coaches/{id}": {
+      "get": {
+        "tags": [
+          "Coaches"
+        ],
+        "summary": "One coach with totals and all stints",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Coach id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 191
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Coach, totals and stints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": 191,
+                  "name": "Alex Ferguson",
+                  "nationality": "Scotland",
+                  "wiki_url": "/wiki/Alex_Ferguson",
+                  "totals": {
+                    "stints": 1,
+                    "clubs": 1,
+                    "total_days": 9704,
+                    "caretaker_stints": 0,
+                    "permanent_stints": 1,
+                    "longest_stint_days": 9704
+                  },
+                  "stints": [
+                    {
+                      "id": 266,
+                      "club_id": 29,
+                      "club": "Manchester United",
+                      "start_date": "1986-11-06",
+                      "end_date": "2013-06-01",
+                      "duration_days": 9704,
+                      "is_caretaker": 0,
+                      "is_current": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "limit must be <= 200",
+                  "field": "limit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "coach 99999 not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clubs": {
+      "get": {
+        "tags": [
+          "Clubs"
+        ],
+        "summary": "List clubs",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Rows to skip",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "coaches",
+                "stints",
+                "name",
+                "caretaker_share"
+              ],
+              "default": "coaches"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of clubs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "total": 51,
+                  "limit": 2,
+                  "offset": 0,
+                  "count": 2,
+                  "clubs": [
+                    {
+                      "id": 15,
+                      "name": "Chelsea",
+                      "stints": 33,
+                      "coaches": 28,
+                      "caretaker_stints": 12,
+                      "avg_permanent_stint_days": 573,
+                      "caretaker_share_pct": 36.4
+                    },
+                    {
+                      "id": 45,
+                      "name": "Tottenham Hotspur",
+                      "stints": 31,
+                      "coaches": 27,
+                      "caretaker_stints": 11,
+                      "avg_permanent_stint_days": 604,
+                      "caretaker_share_pct": 35.5
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "limit must be <= 200",
+                  "field": "limit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/clubs/{name}": {
+      "get": {
+        "tags": [
+          "Clubs"
+        ],
+        "summary": "One club with the coaches who managed it",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "description": "Club name (case-insensitive)",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Arsenal"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Club, totals and coaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "Arsenal",
+                  "wiki_url": "/wiki/Arsenal_F.C.",
+                  "stints": 9,
+                  "coaches": [
+                    {
+                      "id": 1,
+                      "name": "George Graham",
+                      "nationality": "Scotland",
+                      "stints": 1,
+                      "total_days": 3205,
+                      "caretaker_stints": 0,
+                      "first_start": "1986-05-14",
+                      "last_start": "1986-05-14"
+                    },
+                    {
+                      "id": 2,
+                      "name": "Stewart Houston",
+                      "nationality": "Scotland",
+                      "stints": 2,
+                      "total_days": 138,
+                      "caretaker_stints": 2,
+                      "first_start": "1995-02-22",
+                      "last_start": "1996-08-12"
+                    }
+                  ],
+                  "caretaker_stints": 4,
+                  "avg_permanent_stint_days": 2925,
+                  "first_stint_start": "1986-05-14",
+                  "latest_stint_start": "2019-12-22",
+                  "first_season": 1986,
+                  "last_season": 2019,
+                  "median_permanent_stint_days": 2538,
+                  "coach_count": 8
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "club \"Nowhere FC\" not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stints": {
+      "get": {
+        "tags": [
+          "Stints"
+        ],
+        "summary": "Filter and list stints",
+        "parameters": [
+          {
+            "name": "club",
+            "in": "query",
+            "description": "Exact club name (case-insensitive)",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Chelsea"
+          },
+          {
+            "name": "min_days",
+            "in": "query",
+            "description": "Minimum duration in days",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "example": 1000
+          },
+          {
+            "name": "caretaker",
+            "in": "query",
+            "description": "1 = caretaker only, 0 = permanent only",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Rows to skip",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "duration",
+                "duration_asc",
+                "start_date",
+                "start_date_asc",
+                "coach",
+                "club"
+              ],
+              "default": "duration"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of stints",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "total": 3,
+                  "limit": 2,
+                  "offset": 0,
+                  "count": 2,
+                  "filters": {
+                    "club": "Chelsea",
+                    "min_days": 1000,
+                    "caretaker": null
+                  },
+                  "stints": [
+                    {
+                      "id": 92,
+                      "coach_id": 83,
+                      "coach": "Claudio Ranieri",
+                      "club_id": 15,
+                      "club": "Chelsea",
+                      "start_date": "2000-09-18",
+                      "end_date": "2004-05-31",
+                      "duration_days": 1351,
+                      "is_caretaker": 0,
+                      "is_current": 0
+                    },
+                    {
+                      "id": 93,
+                      "coach_id": 84,
+                      "coach": "José Mourinho",
+                      "club_id": 15,
+                      "club": "Chelsea",
+                      "start_date": "2004-06-02",
+                      "end_date": "2007-09-20",
+                      "duration_days": 1205,
+                      "is_caretaker": 0,
+                      "is_current": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "limit must be <= 200",
+                  "field": "limit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "tags": [
+          "Stats"
+        ],
+        "summary": "Full statistics document (used by the web page)",
+        "description": "Long lists are shortened in the example.",
+        "responses": {
+          "200": {
+            "description": "Statistics document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "meta": {
+                    "source": "Wikipedia: List of Premier League managers",
+                    "source_url": "https://en.wikipedia.org/wiki/List_of_Premier_League_managers",
+                    "revision_id": "1386085327",
+                    "source_up_to_date_as_of": "18 November 2026",
+                    "scraped_on": "2026-12-04"
+                  },
+                  "summary": {
+                    "stints": 521,
+                    "coaches": 306,
+                    "clubs": 51,
+                    "caretaker_stints": 122,
+                    "current_stints": 20,
+                    "permanent_stints": 399,
+                    "mean_permanent_stint_days": 861.3,
+                    "median_permanent_stint_days": 586,
+                    "earliest_stint_start": "1975-01-06",
+                    "latest_stint_start": "2026-11-18"
+                  },
+                  "most_stints_per_coach": [
+                    {
+                      "coach_id": 40,
+                      "coach": "Sam Allardyce",
+                      "stints": 9,
+                      "clubs": 9,
+                      "total_days": 5960
+                    },
+                    {
+                      "coach_id": 35,
+                      "coach": "Roy Hodgson",
+                      "stints": 7,
+                      "clubs": 6,
+                      "total_days": 3898
+                    }
+                  ],
+                  "most_clubs_per_coach": [
+                    {
+                      "coach_id": 40,
+                      "coach": "Sam Allardyce",
+                      "stints": 9,
+                      "clubs": 9,
+                      "total_days": 5960
+                    },
+                    {
+                      "coach_id": 35,
+                      "coach": "Roy Hodgson",
+                      "stints": 7,
+                      "clubs": 6,
+                      "total_days": 3898
+                    }
+                  ],
+                  "longest_stints": [
+                    {
+                      "coach": "Alex Ferguson",
+                      "club": "Manchester United",
+                      "start_date": "1986-11-06",
+                      "end_date": "2013-06-01",
+                      "duration_days": 9704,
+                      "is_current": 0
+                    },
+                    {
+                      "coach": "Arsène Wenger",
+                      "club": "Arsenal",
+                      "start_date": "1996-10-01",
+                      "end_date": "2018-05-13",
+                      "duration_days": 7894,
+                      "is_current": 0
+                    }
+                  ],
+                  "shortest_permanent_stints": [
+                    {
+                      "coach": "Mauricio Pochettino",
+                      "club": "Manchester United",
+                      "start_date": "2026-11-18",
+                      "end_date": null,
+                      "duration_days": 15
+                    },
+                    {
+                      "coach": "Thomas Frank",
+                      "club": "Crystal Palace",
+                      "start_date": "2026-11-16",
+                      "end_date": null,
+                      "duration_days": 17
+                    }
+                  ],
+                  "clubs_most_coaches": [
+                    {
+                      "club_id": 15,
+                      "club": "Chelsea",
+                      "stints": 33,
+                      "coaches": 28,
+                      "caretaker_stints": 12,
+                      "avg_permanent_stint_days": 573
+                    },
+                    {
+                      "club_id": 45,
+                      "club": "Tottenham Hotspur",
+                      "stints": 31,
+                      "coaches": 27,
+                      "caretaker_stints": 11,
+                      "avg_permanent_stint_days": 604
+                    }
+                  ],
+                  "clubs_all": [
+                    {
+                      "club_id": 15,
+                      "club": "Chelsea",
+                      "stints": 33,
+                      "coaches": 28,
+                      "caretaker_stints": 12,
+                      "avg_permanent_stint_days": 573
+                    },
+                    {
+                      "club_id": 45,
+                      "club": "Tottenham Hotspur",
+                      "stints": 31,
+                      "coaches": 27,
+                      "caretaker_stints": 11,
+                      "avg_permanent_stint_days": 604
+                    }
+                  ],
+                  "by_decade": [
+                    {
+                      "decade": 1970,
+                      "stints_started": 1,
+                      "median_permanent_days": 6697
+                    },
+                    {
+                      "decade": 1980,
+                      "stints_started": 6,
+                      "median_permanent_days": 3237.5
+                    }
+                  ],
+                  "coach_nationalities": [
+                    {
+                      "nationality": "England",
+                      "coaches": 138
+                    },
+                    {
+                      "nationality": "Scotland",
+                      "coaches": 40
+                    }
+                  ],
+                  "club_stability": [
+                    {
+                      "club": "Bradford City",
+                      "coaches": 4,
+                      "seasons": 3,
+                      "coaches_per_season": 1.33,
+                      "median_permanent_stint_days": 399,
+                      "caretaker_share_pct": 25
+                    },
+                    {
+                      "club": "Swansea City",
+                      "coaches": 9,
+                      "seasons": 8,
+                      "coaches_per_season": 1.13,
+                      "median_permanent_stint_days": 351,
+                      "caretaker_share_pct": 30
+                    }
+                  ],
+                  "coach_cohorts": [
+                    {
+                      "cohort": 1970,
+                      "coaches": 1,
+                      "median_total_days": 6697,
+                      "one_stint_share_pct": 100,
+                      "still_active_share_pct": 0
+                    },
+                    {
+                      "cohort": 1980,
+                      "coaches": 6,
+                      "median_total_days": 5270,
+                      "one_stint_share_pct": 16.7,
+                      "still_active_share_pct": 0
+                    }
+                  ],
+                  "appointments_per_year": [
+                    {
+                      "year": 1975,
+                      "appointments": 1,
+                      "caretakers": 0
+                    },
+                    {
+                      "year": 1982,
+                      "appointments": 1,
+                      "caretakers": 0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
