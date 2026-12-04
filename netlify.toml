@@ -1,0 +1,18 @@
+[build]
+  publish = "web"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["express", "swagger-ui-dist", "better-sqlite3"]
+  ignored_node_modules = ["better-sqlite3"]
+  included_files = ["db/coach.db", "api/openapi.json", "api/docs.html", "web/**", "node_modules/swagger-ui-dist/**"]
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

@@ -16,14 +16,15 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 
-const DB_PATH = process.env.DB_PATH || path.join(__dirname, "..", "db", "coach.db");
+const APP_DIR = process.env.APP_ROOT ? path.join(process.env.APP_ROOT, "api") : __dirname;
+const DB_PATH = process.env.DB_PATH || path.join(APP_DIR, "..", "db", "coach.db");
 
 function openDatabase(file) {
   if (!fs.existsSync(file)) {
     throw new Error("database not found at " + file + " (run: python3 scraper/scrape.py)");
   }
   try {
-    const { DatabaseSync } = require("node:sqlite");
+    const { DatabaseSync } = require(["node", "sqlite"].join(":"));
     return { db: new DatabaseSync(file, { readOnly: true }), driver: "node:sqlite" };
   } catch (err) {
     if (err.code !== "ERR_UNKNOWN_BUILTIN_MODULE") throw err;
@@ -282,7 +283,7 @@ app.get("/api/health", route((req, res) => {
   res.json({
     status: "ok",
     driver,
-    database: path.relative(path.join(__dirname, ".."), DB_PATH),
+    database: path.relative(path.join(APP_DIR, ".."), DB_PATH),
     sqlite_version: get("SELECT sqlite_version() AS v").v,
     counts,
   });
@@ -430,13 +431,13 @@ app.get("/api/stats", route((req, res) => res.json(statsDocument())));
 // /docs: Swagger UI generated from api/openapi.json (build: node scripts/build-openapi.js)
 // ---------------------------------------------------------------------------
 const swaggerDist = path.dirname(require.resolve("swagger-ui-dist/package.json"));
-app.get("/openapi.json", (req, res) => res.sendFile(path.join(__dirname, "openapi.json")));
-app.get(["/docs", "/docs/"], (req, res) => res.sendFile(path.join(__dirname, "docs.html")));
+app.get("/openapi.json", (req, res) => res.sendFile(path.join(APP_DIR, "openapi.json")));
+app.get(["/docs", "/docs/"], (req, res) => res.sendFile(path.join(APP_DIR, "docs.html")));
 app.use("/docs", express.static(swaggerDist, { index: false }));
 
 app.use("/api", (req, res) => res.status(404).json({ error: "unknown endpoint: " + req.method + " " + req.path }));
 
-app.use(express.static(path.join(__dirname, "..", "web")));
+app.use(express.static(path.join(APP_DIR, "..", "web")));
 
 const port = process.env.PORT || 3000;
 if (require.main === module) {
