@@ -37,7 +37,7 @@ th,td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--line)}
 <div id="out"></div>
 <script>
 // Data source: the Node API when present, otherwise the precomputed stats.json
-// next to this page (static demo mode, e.g. GitHub Pages).
+// next to this page (static mode, e.g. GitHub Pages).
 async function loadStats(){
   try { const r = await fetch("api/stats"); if (r.ok) return await r.json(); } catch(e) {}
   const r = await fetch("stats.json");
