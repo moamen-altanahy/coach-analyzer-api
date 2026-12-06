@@ -6,7 +6,7 @@ Premier League managers (coaches), the clubs they managed and each stint, scrape
 
 Besides raw tables, the analysis includes a **retention / churn / cohort view** — the same rows framed the way a people-analytics or revenue-analytics team works: manager churn rate per club (coaches per season), typical tenure, caretaker share, appointment cohorts by decade, one-stint share and league-wide turnover per year.
 
-**Live demo:** https://coach-analyzer.surge.sh/ — static hosting of the same page; it runs with no server (it falls back to the precomputed `web/stats.json`).
+**Static preview:** https://coach-analyzer.surge.sh/ — static hosting of the same page; it runs with no server (it falls back to the precomputed `web/stats.json`).
 
 ## Stack
 
@@ -121,4 +121,4 @@ WITH     SEARCH s USING INDEX idx_stints_caretaker_duration (is_caretaker=?)
 - **5 clubs differ from the page's own club summary table** (Aston Villa 22 vs 23 in the DB, Chelsea 31 vs 33, Crystal Palace 24 vs 25, Nottingham Forest 11 vs 12, West Ham 17 vs 18). The extra rows in the DB are recent appointments in the main table, so the summary table on the page looks out of date, but this was not independently confirmed. The prose on the page also gives different totals (328 managers); the DB has 306 distinct managers (people are deduplicated by their Wikipedia link).
 - **Only Premier League managers**, not other leagues or managers of other clubs. Stints that began before 1992 appear only if the manager was still in post when the league started, so the 1970s/1980s rows in the by-decade and cohort tables are tiny and biased toward long stints. For the same reason, recent cohorts' median tenure and one-stint share are still changing (their members' careers are not finished).
 - `duration_days` is the source's figure; for current managers it is as of the source's date, not today.
-- The API reads `db/coach.db`; after rescraping, the API is already current. `analyze.py` is only needed for the static `web/stats.json` used by the surge.sh demo.
+- The API reads `db/coach.db`; after rescraping, the API is already current. `analyze.py` is only needed for the static `web/stats.json` used by the surge.sh static preview.
