@@ -92,4 +92,47 @@ function chart(id, cfg){ if (window.Chart) new Chart(document.getElementById(id)
     table("Coaches with most different clubs", "", [["Coach","coach"],["Clubs","clubs"],["Stints","stints"]], s.most_clubs_per_coach, "clubs") +
     table("Stints started per decade", "", [["Decade","decade"],["Stints started","stints_started"],["Median permanent stint (days)","median_permanent_days"]], s.by_decade, "stints_started");
 })().catch(e => document.getElementById("src").textContent = "Error: " + e);
-</script></body></html>
+</script><style id="badge-clearance">body{padding-bottom:44px}</style>
+<script id="upgrade-badge">(function(){
+if (window.__upgradeBadgeLoaded) return; window.__upgradeBadgeLoaded = true;
+var CFG = {"title": "Coach Analyzer - v2", "sub": "Premier League managers in SQLite, read by an Express API. 21 automated tests, up from 13.", "tests": 21, "axes": [{"title": "Error handling", "points": ["Every answer carries X-Request-ID, and a server error now returns that id inside the message, so a report traces to one log line.", "An unknown ?section= used to fall through to a 500 internal error; it now answers 400 and names the sections that exist.", "Unknown API paths answer JSON with the path that was asked for, never the page."]}, {"title": "Permissions and security", "points": ["CORS was open to every origin on every endpoint; it now answers only its own deployment, a local development server and the portfolio host.", "One client is limited to 120 requests a minute and the next one gets a Retry-After, so a scraper cannot hammer the database behind the API.", "Security headers on every answer: nosniff, frame denial, no-referrer, permissions-policy, HSTS and a CSP."]}, {"title": "Performance with larger data", "points": ["The summary endpoints send Cache-Control with a minute of freshness and a stale-while-revalidate window, so a repeat visit skips the query entirely.", "?section= returns one part of a payload instead of building all of it.", "The SQL statements were already prepared once and reused; the new section filter keeps that property."]}, {"title": "Reliable tests", "points": ["13 tests before, 21 now: the security headers, the request id and its echo, CORS for its own origin and for a foreign one, the preflight answer, section picking, the cache header, the JSON 404 and the request budget.", "The test command only ran one file, so a second test file would never have run in CI; it now runs every file under tests/.", "The suite starts the real app on a random port against the real SQLite database, so a route that stops querying the data fails the build."]}], "meta": "Node 22 on Vercel · SQLite read-only · every number computed in SQL at request time"};
+var host = document.createElement('div');
+host.setAttribute('data-upgrade-badge','1');
+host.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:12px;bottom:12px;';
+var root = host.attachShadow({mode:'open'});
+var css = ''
++'*{box-sizing:border-box;font-family:inherit}'
++'.pill{display:inline-flex;align-items:center;gap:6px;background:#0f766e;color:#fff;border:0;border-radius:999px;padding:7px 12px;font:600 12px/1 "Segoe UI",Tahoma,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:.92}'
++'.pill:hover,.pill:focus-visible{opacity:1;outline:2px solid #fff;outline-offset:2px}'
++'.pill .dot{width:6px;height:6px;border-radius:50%;background:#5eead4}'
++'.wrap{position:fixed;inset:0;background:rgba(10,20,25,.45);display:none}'
++'.wrap[data-open="1"]{display:block}'
++'.panel{position:fixed;inset-inline:0;bottom:0;max-height:78vh;overflow:auto;background:#fff;color:#14232b;border-radius:14px 14px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25);font:14px/1.6 "Segoe UI",Tahoma,Arial,sans-serif;direction:ltr;text-align:left}'
++'.panel h4{margin:0 0 2px;font-size:15px}'
++'.panel .sub{color:#52636d;font-size:12px;margin:0 0 10px}'
++'.panel .axis{border-top:1px solid #e6edf1;padding:9px 0 4px}'
++'.panel .axis b{display:block;font-size:13px;color:#0f766e;margin-bottom:2px}'
++'.panel ul{margin:2px 0 0;padding-inline-start:18px;font-size:12.5px;color:#243642}'
++'.panel li{margin:2px 0}'
++'.panel .close{position:absolute;inset-inline-end:12px;top:12px;background:#eef3f6;border:0;border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1;cursor:pointer;color:#14232b}'
++'.panel .meta{margin-top:10px;font-size:11.5px;color:#52636d}'
++'@media(min-width:640px){.panel{inset-inline:auto;inset-inline-start:50%;transform:translateX(-50%);width:min(560px,92vw);border-radius:14px;bottom:16px}}';
+var style = document.createElement('style'); style.textContent = css;
+var btn = document.createElement('button');
+btn.className='pill'; btn.type='button';
+btn.setAttribute('aria-haspopup','dialog');
+btn.innerHTML = '<span class="dot"></span>v2 &middot; '+CFG.tests+' tests &middot; what changed';
+var wrap = document.createElement('div'); wrap.className='wrap';
+var panel = document.createElement('div'); panel.className='panel'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true');
+var axes = CFG.axes.map(function(a){ return '<div class="axis"><b>'+a.title+'</b><ul>'+a.points.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ul></div>'; }).join('');
+panel.innerHTML = '<button class="close" aria-label="Close">&times;</button><h4>'+CFG.title+'</h4><p class="sub">'+CFG.sub+'</p>'+axes+'<p class="meta">'+CFG.meta+'</p>';
+wrap.appendChild(panel); root.appendChild(style); root.appendChild(btn); root.appendChild(wrap);
+function open(){ wrap.setAttribute('data-open','1'); panel.querySelector('.close').focus(); }
+function close(){ wrap.removeAttribute('data-open'); btn.focus(); }
+btn.addEventListener('click', open);
+panel.querySelector('.close').addEventListener('click', close);
+wrap.addEventListener('click', function(e){ if (e.target === wrap) close(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && wrap.getAttribute('data-open') === '1') close(); });
+(document.body || document.documentElement).appendChild(host);
+})();</script>
+</body></html>

@@ -15,6 +15,7 @@
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
+const H = require("./hardening");
 
 const APP_DIR = process.env.APP_ROOT ? path.join(process.env.APP_ROOT, "api") : __dirname;
 const DB_PATH = process.env.DB_PATH || path.join(APP_DIR, "..", "db", "coach.db");
@@ -262,17 +263,21 @@ function statsDocument() {
 // ---------------------------------------------------------------------------
 const app = express();
 app.disable("x-powered-by");
-app.use((req, res, next) => { res.set("Access-Control-Allow-Origin", "*"); next(); });
+app.use(H.requestId);
+app.use(H.securityHeaders);
+app.use(H.cors);
+// One client cannot hammer the database: 120 requests a minute, then a Retry-After.
+app.use("/api", H.limiter(120, 60 * 1000));
 
 const route = handler => (req, res) => {
   try {
     handler(req, res);
   } catch (err) {
-    if (err instanceof HttpError) {
+    if (err instanceof HttpError || (err && err.status >= 400 && err.status < 500)) {
       return res.status(err.status).json({ error: err.message, field: err.field });
     }
-    console.error("500 on " + req.method + " " + req.originalUrl, err);
-    res.status(500).json({ error: "internal error" });
+    console.error("[" + req.requestId + "] 500 on " + req.method + " " + req.originalUrl, err);
+    res.status(500).json({ error: "internal error (request " + req.requestId + ")" });
   }
 };
 
@@ -282,6 +287,7 @@ app.get("/api/health", route((req, res) => {
                              (SELECT count(*) FROM clubs)  AS clubs`);
   res.json({
     status: "ok",
+    request_id: req.requestId,
     driver,
     database: path.relative(path.join(APP_DIR, ".."), DB_PATH),
     sqlite_version: get("SELECT sqlite_version() AS v").v,
@@ -289,9 +295,9 @@ app.get("/api/health", route((req, res) => {
   });
 }));
 
-app.get("/api/meta", route((req, res) => res.json(statsQueries.meta())));
+app.get("/api/meta", route((req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(statsQueries.meta(), req.query.section)); }));
 
-app.get("/api/summary", route((req, res) => res.json(statsQueries.summary())));
+app.get("/api/summary", route((req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(statsQueries.summary(), req.query.section)); }));
 
 // GET /api/coaches?q=&limit=&offset=&sort=
 app.get("/api/coaches", route((req, res) => {
@@ -425,7 +431,7 @@ app.get("/api/stints", route((req, res) => {
 }));
 
 // whole document, computed by the queries above (keeps web/index.html working)
-app.get("/api/stats", route((req, res) => res.json(statsDocument())));
+app.get("/api/stats", route((req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(statsDocument(), req.query.section)); }));
 
 // ---------------------------------------------------------------------------
 // /docs: Swagger UI generated from api/openapi.json (build: node scripts/build-openapi.js)
