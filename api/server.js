@@ -265,6 +265,8 @@ const app = express();
 app.disable("x-powered-by");
 app.use(H.requestId);
 app.use(H.securityHeaders);
+app.use(H.csp(H.PAGE_CSP));
+app.use("/api", H.csp(H.API_CSP));
 app.use(H.cors);
 // One client cannot hammer the database: 120 requests a minute, then a Retry-After.
 app.use("/api", H.limiter(120, 60 * 1000));

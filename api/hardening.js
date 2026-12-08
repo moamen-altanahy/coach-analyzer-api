@@ -11,8 +11,19 @@ const SECURITY_HEADERS = {
   "Referrer-Policy": "no-referrer",
   "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
 };
+
+// The page ships its own inline styles and scripts, so it gets a policy that allows
+// those and nothing from another host. JSON answers get the strict one.
+const PAGE_CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
+
+function csp(policy) {
+  return function contentSecurityPolicy(req, res, next) {
+    res.setHeader("Content-Security-Policy", policy);
+    next();
+  };
+}
 
 // The page and the docs are served from this same deployment, so the API only answers
 // its own origin, a local development server and the portfolio host.
@@ -91,6 +102,6 @@ function pickSection(data, section) {
 }
 
 module.exports = {
-  requestId, securityHeaders, cors, limiter, WindowLimiter, clientKey, pickSection,
-  SECURITY_HEADERS, ALLOWED_ORIGIN,
+  requestId, securityHeaders, cors, csp, limiter, WindowLimiter, clientKey, pickSection,
+  SECURITY_HEADERS, ALLOWED_ORIGIN, PAGE_CSP, API_CSP,
 };
