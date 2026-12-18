@@ -1,0 +1,9 @@
+{
+  "items": [
+    "A production status page at /status showing the CI numbers and a live health probe.",
+    "A /health endpoint that checks the SQLite database answers, without a login.",
+    "JSON access logs with the request id, next to the existing hardening headers.",
+    "An internal error sink at /api/errors with a summary endpoint.",
+    "CI on GitHub Actions with coverage, end-to-end checks, a load test and the status numbers committed back."
+  ]
+}

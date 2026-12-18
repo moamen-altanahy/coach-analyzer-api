@@ -16,6 +16,7 @@ const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const H = require("./hardening");
+const kit = require("../ops/kit_node.cjs");
 
 const APP_DIR = process.env.APP_ROOT ? path.join(process.env.APP_ROOT, "api") : __dirname;
 const DB_PATH = process.env.DB_PATH || path.join(APP_DIR, "..", "db", "coach.db");
@@ -270,6 +271,14 @@ app.use("/api", H.csp(H.API_CSP));
 app.use(H.cors);
 // One client cannot hammer the database: 120 requests a minute, then a Retry-After.
 app.use("/api", H.limiter(120, 60 * 1000));
+
+// Operations surface (ops/kit_node.cjs): /health, /status, /status.json and the error sink.
+// Mounted before the /api 404 so /api/errors is answered here.
+kit.installExpress(app, {
+  appName: "Coach Analyzer",
+  dbCheck: () => { get("SELECT 1 AS x"); },
+  statusFile: path.join(APP_DIR, "..", "status.json"),
+});
 
 const route = handler => (req, res) => {
   try {

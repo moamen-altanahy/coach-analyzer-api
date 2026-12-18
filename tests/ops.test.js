@@ -1,0 +1,61 @@
+// The operations surface: health, status page, generated numbers file, error sink.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert');
+const app = require('../api/server.js');
+
+let server, base;
+before(async () => { await new Promise((res) => { server = app.listen(0, res); }); base = 'http://127.0.0.1:' + server.address().port; });
+after(() => server.close());
+
+const get = async (p, headers) => {
+  const r = await fetch(base + p, { headers: headers || {} });
+  return { status: r.status, headers: r.headers, text: await r.text() };
+};
+
+test('health answers 200 without a login and names the database', async () => {
+  const r = await get('/health');
+  assert.equal(r.status, 200);
+  const body = JSON.parse(r.text);
+  assert.equal(body.status, 'ok');
+  assert.equal(body.checks.db.ok, true);
+});
+
+test('health returns the request id it was given', async () => {
+  const r = await get('/health', { 'x-request-id': 'ops-trace-5678' });
+  assert.equal(r.headers.get('x-request-id'), 'ops-trace-5678');
+});
+
+test('status.json is served as JSON', async () => {
+  const r = await get('/status.json');
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type') || '', /application\/json/);
+  assert.ok('generated' in JSON.parse(r.text));
+});
+
+test('the status page renders and links the raw numbers', async () => {
+  const r = await get('/status');
+  assert.equal(r.status, 200);
+  assert.match(r.text, /Production status/);
+  assert.match(r.text, /status\.json/);
+});
+
+test('the error sink stores a report and refuses an empty one', async () => {
+  const ok = await fetch(base + '/api/errors', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ message: 'unit test error', url: 'http://x/' }),
+  });
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).stored, true);
+  const empty = await fetch(base + '/api/errors', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
+  });
+  assert.equal(empty.status, 400);
+  const summary = JSON.parse((await get('/api/errors/summary')).text);
+  assert.ok(summary.count >= 1);
+});
+
+test('the API answers still work and carry their hardening headers', async () => {
+  const r = await get('/api/summary');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+});

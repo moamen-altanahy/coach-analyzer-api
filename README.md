@@ -122,3 +122,15 @@ WITH     SEARCH s USING INDEX idx_stints_caretaker_duration (is_caretaker=?)
 - **Only Premier League managers**, not other leagues or managers of other clubs. Stints that began before 1992 appear only if the manager was still in post when the league started, so the 1970s/1980s rows in the by-decade and cohort tables are tiny and biased toward long stints. For the same reason, recent cohorts' median tenure and one-stint share are still changing (their members' careers are not finished).
 - `duration_days` is the source's figure; for current managers it is as of the source's date, not today.
 - The API reads `db/coach.db`; after rescraping, the API is already current. `analyze.py` is only needed for the static `web/stats.json` used by the surge.sh static preview.
+
+## Production status
+
+This deployment reports its own numbers. `GET /status` is a page inside the app that shows the test
+count, coverage, the last CI run, a live health probe and the measured p95 response time; the same
+numbers are available as JSON at `GET /status.json`. They are written by the CI pipeline from the
+test, coverage and load runs and committed back, never typed by hand.
+
+- `GET /health` — dependency check, 200 when everything answers, 503 when one does not; no login.
+- `GET /status` — the status page; `GET /status.json` — the raw numbers.
+- `POST /api/errors` — browser error reports; `GET /api/errors/summary` — the count and the last few.
+- `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/RUNBOOK.md`, `docs/CASE-STUDY.md`.

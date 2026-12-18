@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      APP_VERSION: '1.2.0'
+      RATE_LIMIT: '100000'
+      WRITE_LIMIT_PER_HOUR: '0'
+      NODE_ENV: test
+      GIT_COMMIT: ${{ github.sha }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci
+
+      - name: Prepare the database
+        run: echo 'no database to prepare for this project'
+
+      - name: Unit and integration tests with coverage
+        run: npx --yes c8@10 --reporter=json-summary --reporter=text --reports-dir=coverage --include='api/server.js' node scripts/test-run.mjs tests/*.test.js
+
+      - name: Start the app
+        run: |
+          node api/server.js > /tmp/app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:3000/health > /dev/null && exit 0
+            sleep 2
+          done
+          echo "app did not become healthy"; tail -40 /tmp/app.log; exit 1
+
+      - name: End-to-end checks against the running app
+        run: node tests/e2e.mjs 2>&1 | tee e2e.log
+
+      - name: Load test (p95 budget 2000 ms)
+        env:
+          LOAD_URL: http://127.0.0.1:3000/api/summary
+          LOAD_REQUESTS: '200'
+          LOAD_CONCURRENCY: '10'
+          LOAD_OUT: load-results.json
+          LOAD_P95_BUDGET_MS: '2000'
+        run: node scripts/load-test.mjs
+
+      - name: Write the status numbers from this run
+        run: |
+          node scripts/status-report.mjs \
+            --coverage coverage/coverage-summary.json \
+            --tests test-results.json \
+            --load load-results.json \
+            --e2e-log e2e.log \
+            --out status.json
+
+      - name: Stop the app and show its log
+        if: always()
+        run: tail -30 /tmp/app.log || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            coverage
+            test-results.json
+            load-results.json
+            e2e.log
+            status.json
+
+      - name: Commit the status file so the deployment shows this run
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          git config user.name "ci-status"
+          git config user.email "ci-status@users.noreply.github.com"
+          git add status.json
+          git diff --staged --quiet || git commit -m "chore(status): numbers from run ${{ github.run_id }} [skip ci]"
+          git push

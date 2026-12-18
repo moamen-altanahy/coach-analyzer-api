@@ -5,9 +5,22 @@
       "src": "api/index.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["web/**", "db/**", "api/openapi.json", "api/docs.html", "node_modules/swagger-ui-dist/**"]
+        "includeFiles": [
+          "web/**",
+          "db/**",
+          "api/openapi.json",
+          "api/docs.html",
+          "node_modules/swagger-ui-dist/**",
+          "status.json",
+          "ops/**"
+        ]
       }
     }
   ],
-  "routes": [{ "src": "/(.*)", "dest": "/api/index.js" }]
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.js"
+    }
+  ]
 }

@@ -1,0 +1,199 @@
+// Production-standard pieces for a Node app: health, status page, JSON access log, error sink.
+// Works for an Express app (installExpress) and for a plain http handler (handleRaw).
+//
+//   const kit = require('./ops/kit_node.cjs');
+//   kit.installExpress(app, { appName: 'VAT Invoicing', dbCheck: () => pool.query('SELECT 1') });
+//
+// Routes added: GET /health, GET /status.json, GET /status, POST /api/errors, GET /api/errors/summary.
+// Nothing here replaces the app's own security headers, limits or error handlers.
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const DEFAULT_STATUS = process.env.STATUS_FILE || path.join(ROOT, 'status.json');
+const DEFAULT_PAGE = path.join(__dirname, 'status.html');
+const DEFAULT_ERRORS = process.env.ERROR_SINK_FILE || '/tmp/client-errors.jsonl';
+const STARTED_AT = Date.now();
+
+function log(level, msg, fields) {
+  const line = JSON.stringify(Object.assign({ ts: new Date().toISOString(), level, msg }, fields || {}));
+  process.stdout.write(line + '\n');
+}
+
+function newRequestId(req) {
+  const incoming = String((req.headers && req.headers['x-request-id']) || '');
+  return incoming && incoming.length <= 128 ? incoming : crypto.randomUUID();
+}
+
+function readBodyLimited(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > limit) { reject(Object.assign(new Error('body too large'), { status: 413 })); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+async function healthBody(opts) {
+  const checks = {};
+  for (const [name, fn] of [['db', opts.dbCheck], ['cache', opts.cacheCheck]]) {
+    if (!fn) continue;
+    const t = process.hrtime.bigint();
+    try {
+      await fn();
+      checks[name] = { ok: true, ms: Number((process.hrtime.bigint() - t) / 1000000n) };
+    } catch (e) {
+      checks[name] = { ok: false, error: String(e && e.message || e).slice(0, 200), ms: Number((process.hrtime.bigint() - t) / 1000000n) };
+    }
+  }
+  const ok = Object.values(checks).every((c) => c.ok);
+  return {
+    ok,
+    body: {
+      status: ok ? 'ok' : 'degraded',
+      app: opts.appName || 'app',
+      version: opts.version || process.env.APP_VERSION || '1.2.0',
+      commit: String(process.env.GIT_COMMIT || process.env.VERCEL_GIT_COMMIT_SHA || 'dev').slice(0, 12),
+      uptimeSeconds: Math.round((Date.now() - STARTED_AT) / 1000),
+      checks,
+    },
+  };
+}
+
+function statusBody(file) {
+  const target = file || DEFAULT_STATUS;
+  try {
+    return fs.readFileSync(target, 'utf8');
+  } catch (e) {
+    return JSON.stringify({ generated: false, note: 'written by CI' });
+  }
+}
+
+function statusPage(file) {
+  try {
+    return fs.readFileSync(file || DEFAULT_PAGE, 'utf8');
+  } catch (e) {
+    return "<!doctype html><h1>Status</h1><p><a href='status.json'>status.json</a></p>";
+  }
+}
+
+async function storeError(payload, requestId, file) {
+  const message = String((payload && payload.message) || '').slice(0, 4000);
+  if (!message) return false;
+  const row = {
+    ts: new Date().toISOString(),
+    message,
+    stack: String((payload && payload.stack) || '').slice(0, 4000),
+    url: String((payload && payload.url) || '').slice(0, 500),
+    userAgent: String((payload && payload.userAgent) || '').slice(0, 500),
+    requestId,
+  };
+  try {
+    fs.appendFileSync(file || DEFAULT_ERRORS, JSON.stringify(row) + '\n');
+  } catch (e) {
+    log('warn', 'error_sink_unwritable', { error: String(e && e.message || e).slice(0, 200) });
+    return false;
+  }
+  log('warn', 'client_error', { message, url: row.url, requestId });
+  return true;
+}
+
+function errorSummary(file) {
+  const target = file || DEFAULT_ERRORS;
+  let rows = [];
+  try {
+    rows = fs.readFileSync(target, 'utf8').split('\n').filter(Boolean).slice(-200).map((l) => {
+      try { return JSON.parse(l); } catch (e) { return null; }
+    }).filter(Boolean);
+  } catch (e) { rows = []; }
+  return { count: rows.length, recent: rows.slice(-5) };
+}
+
+function installExpress(app, opts) {
+  const o = opts || {};
+  // One JSON access-log line per request, carrying the request id the app already sets.
+  app.use((req, res, next) => {
+    const started = process.hrtime.bigint();
+    res.on('finish', () => {
+      log('info', 'request', {
+        requestId: req.id || req.requestId || res.getHeader('X-Request-ID') || '',
+        method: req.method,
+        path: req.originalUrl || req.url,
+        status: res.statusCode,
+        ms: Number((process.hrtime.bigint() - started) / 1000000n),
+      });
+    });
+    next();
+  });
+
+  app.get('/health', async (req, res) => {
+    const { ok, body } = await healthBody(o);
+    body.requestId = req.id || req.requestId || '';
+    res.status(ok ? 200 : 503).set('Cache-Control', 'no-store').json(body);
+  });
+  app.get('/status.json', (req, res) => {
+    res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache').send(statusBody(o.statusFile));
+  });
+  app.get('/status', (req, res) => {
+    res.set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-cache').send(statusPage(o.statusPage));
+  });
+  app.post('/api/errors', async (req, res) => {
+    // Not every app installs a JSON body parser, so read the stream when nothing parsed it.
+    let payload = req.body;
+    if (!payload || typeof payload !== 'object') {
+      try {
+        payload = JSON.parse((await readBodyLimited(req, 64 * 1024)) || '{}');
+      } catch (e) {
+        payload = {};
+      }
+    }
+    const stored = await storeError(payload, req.id || '', o.errorsFile);
+    res.status(stored ? 200 : 400).json({ stored });
+  });
+  app.get('/api/errors/summary', (req, res) => res.json(errorSummary(o.errorsFile)));
+  return app;
+}
+
+// For a plain http handler (no Express): answers the operations routes and returns true when it did.
+async function handleRaw(req, res, opts) {
+  const o = opts || {};
+  const url = new URL(req.url || '/', 'http://localhost');
+  const send = (status, body, type) => {
+    res.statusCode = status;
+    res.setHeader('Content-Type', type || 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(typeof body === 'string' ? body : JSON.stringify(body));
+    return true;
+  };
+  // Reuse the request id the app already put on the answer, so one request has one id everywhere.
+  const rid = o.requestId || (typeof res.getHeader === 'function' && res.getHeader('X-Request-ID')) || newRequestId(req);
+  // /api/health and friends are the same answers, because some apps route everything under /api.
+  const p = url.pathname.replace(/^\/api(?=\/)/, '') || '/';
+  if (p === '/health') {
+    const { ok, body } = await healthBody(o);
+    body.request_id = rid;
+    return send(ok ? 200 : 503, body);
+  }
+  if (p === '/status.json') return send(200, statusBody(o.statusFile));
+  if (p === '/status') return send(200, statusPage(o.statusPage), 'text/html; charset=utf-8');
+  if (p === '/errors' && req.method === 'POST') {
+    let payload = {};
+    try {
+      payload = typeof req.on === 'function' ? JSON.parse((await readBodyLimited(req, 32 * 1024)) || '{}') : {};
+    } catch (e) { payload = {}; }
+    const stored = await storeError(payload, rid, o.errorsFile);
+    return send(stored ? 200 : 400, { stored });
+  }
+  if (p === '/errors/summary') return send(200, errorSummary(o.errorsFile));
+  return false;
+}
+
+module.exports = { installExpress, handleRaw, healthBody, log, readBodyLimited, newRequestId, ROOT };
