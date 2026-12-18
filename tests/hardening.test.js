@@ -2,6 +2,10 @@
 // the scoped CORS answer and the per-client request budget.
 const { test, before, after } = require("node:test");
 const assert = require("node:assert");
+
+// The budget comes from the environment now, so the test sets the one it is about instead of
+// inheriting whatever CI exports (CI raises it so the load test measures the real path).
+process.env.RATE_LIMIT = "120";
 const app = require("../api/server.js");
 
 let server, base;
