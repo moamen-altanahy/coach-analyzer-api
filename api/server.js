@@ -270,7 +270,7 @@ app.use(H.csp(H.PAGE_CSP));
 app.use("/api", H.csp(H.API_CSP));
 app.use(H.cors);
 // One client cannot hammer the database: 120 requests a minute, then a Retry-After.
-app.use("/api", H.limiter(120, 60 * 1000));
+app.use("/api", H.limiter(Number(process.env.RATE_LIMIT || 120), 60 * 1000));
 
 // Operations surface (ops/kit_node.cjs): /health, /status, /status.json and the error sink.
 // Mounted before the /api 404 so /api/errors is answered here.

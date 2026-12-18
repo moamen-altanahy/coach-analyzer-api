@@ -57,6 +57,7 @@ const status = {
         p95Ms: load?.p95Ms ?? null,
         requests: load?.requests ?? 0,
         errors: load?.errors ?? 0,
+        rateLimited: load?.rateLimited ?? 0,
     },
     whatsNew,
 };
