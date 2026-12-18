@@ -1,4 +1,34 @@
 {
-  "generated": false,
-  "note": "written by CI"
+  "generated": true,
+  "generatedAt": "2026-12-18T10:56:24.031Z",
+  "commit": "5a0c67531276c30dfc9c5442f93c4fd4ec7de2cc",
+  "branch": "main",
+  "runId": "50280676819",
+  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/50280676819",
+  "tests": {
+    "unit": 27,
+    "integration": 0,
+    "e2e": 10,
+    "total": 37,
+    "passed": 37,
+    "failed": 0
+  },
+  "coverage": {
+    "statements": 97.2,
+    "branches": 90.32,
+    "functions": 100,
+    "lines": 97.2
+  },
+  "load": {
+    "p95Ms": 18.5,
+    "requests": 200,
+    "errors": 85
+  },
+  "whatsNew": [
+    "A production status page at /status showing the CI numbers and a live health probe.",
+    "A /health endpoint that checks the SQLite database answers, without a login.",
+    "JSON access logs with the request id, next to the existing hardening headers.",
+    "An internal error sink at /api/errors with a summary endpoint.",
+    "CI on GitHub Actions with coverage, end-to-end checks, a load test and the status numbers committed back."
+  ]
 }
