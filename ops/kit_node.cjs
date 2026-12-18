@@ -149,7 +149,11 @@ function installExpress(app, opts) {
     res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache').send(body);
   });
   app.get('/status', (req, res) => {
-    res.set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-cache').send(statusPage(o.statusPage));
+    // The page ships its own inline script and styles, so it needs a policy that allows them.
+    res.set('Content-Type', 'text/html; charset=utf-8')
+      .set('Cache-Control', 'no-cache')
+      .set('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'")
+      .send(statusPage(o.statusPage));
   });
   app.post('/api/errors', async (req, res) => {
     // Not every app installs a JSON body parser, so read the stream when nothing parsed it.
@@ -194,7 +198,10 @@ async function handleRaw(req, res, opts) {
     try { body = fs.readFileSync(DEFAULT_SECTIONS, 'utf8'); } catch (e) { /* pending is the default */ }
     return send(200, body);
   }
-  if (p === '/status') return send(200, statusPage(o.statusPage), 'text/html; charset=utf-8');
+  if (p === '/status') {
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'");
+    return send(200, statusPage(o.statusPage), 'text/html; charset=utf-8');
+  }
   if (p === '/errors' && req.method === 'POST') {
     let payload = {};
     try {
