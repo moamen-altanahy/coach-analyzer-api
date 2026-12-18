@@ -1,0 +1,40 @@
+{
+  "docs": {
+    "architecture": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/ARCHITECTURE.md",
+    "decisions": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/DECISIONS.md",
+    "runbook": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/RUNBOOK.md",
+    "caseStudy": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/CASE-STUDY.md",
+    "ci": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/.github/workflows/ci.yml",
+    "loadTest": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/scripts/load-test.mjs"
+  },
+  "security": {
+    "audit": null,
+    "note": "Read-only API: there are no writes to audit. Pending by design, and the reason is that there is nothing to record.",
+    "rateLimit": "per client, from the environment (RATE_LIMIT / WRITE_LIMIT_PER_HOUR)",
+    "evidence": [
+      {
+        "label": "docs/DECISIONS.md",
+        "href": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/DECISIONS.md"
+      }
+    ]
+  },
+  "seed": {
+    "script": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/scraper/scrape.py",
+    "label": "the scraped Premier League tables"
+  },
+  "staging": {},
+  "monitoring": {},
+  "demo": {
+    "validation": {
+      "method": "GET",
+      "path": "/api/coaches?limit=abc"
+    },
+    "rateLimit": {
+      "method": "GET",
+      "path": "/api/summary",
+      "times": 130
+    },
+    "docs": "/docs"
+  },
+  "p95BudgetMs": 2000
+}

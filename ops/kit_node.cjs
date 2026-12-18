@@ -14,6 +14,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const DEFAULT_STATUS = process.env.STATUS_FILE || path.join(ROOT, 'status.json');
+const DEFAULT_SECTIONS = path.join(ROOT, 'status-sections.json');
 const DEFAULT_PAGE = path.join(__dirname, 'status.html');
 const DEFAULT_ERRORS = process.env.ERROR_SINK_FILE || '/tmp/client-errors.jsonl';
 const STARTED_AT = Date.now();
@@ -142,6 +143,11 @@ function installExpress(app, opts) {
   app.get('/status.json', (req, res) => {
     res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache').send(statusBody(o.statusFile));
   });
+  app.get('/status-sections.json', (req, res) => {
+    let body = '{}';
+    try { body = fs.readFileSync(DEFAULT_SECTIONS, 'utf8'); } catch (e) { /* pending is the default */ }
+    res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache').send(body);
+  });
   app.get('/status', (req, res) => {
     res.set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-cache').send(statusPage(o.statusPage));
   });
@@ -183,6 +189,11 @@ async function handleRaw(req, res, opts) {
     return send(ok ? 200 : 503, body);
   }
   if (p === '/status.json') return send(200, statusBody(o.statusFile));
+  if (p === '/status-sections.json') {
+    let body = '{}';
+    try { body = fs.readFileSync(DEFAULT_SECTIONS, 'utf8'); } catch (e) { /* pending is the default */ }
+    return send(200, body);
+  }
   if (p === '/status') return send(200, statusPage(o.statusPage), 'text/html; charset=utf-8');
   if (p === '/errors' && req.method === 'POST') {
     let payload = {};
