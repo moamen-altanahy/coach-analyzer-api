@@ -5,7 +5,8 @@
     "runbook": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/RUNBOOK.md",
     "caseStudy": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/CASE-STUDY.md",
     "ci": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/.github/workflows/ci.yml",
-    "loadTest": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/scripts/load-test.mjs"
+    "loadTest": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/scripts/load-test.mjs",
+    "api": "https://coach-analyzer.vercel.app/docs"
   },
   "security": {
     "audit": null,
@@ -36,5 +37,27 @@
     },
     "docs": "/docs"
   },
-  "p95BudgetMs": 2000
+  "p95BudgetMs": 2000,
+  "data": {
+    "engine": "SQLite (a real database file on the server)",
+    "detail": "Sessions, athletes and their analyses are rows in a SQLite database the app owns; the page reads them through the API, and nothing in the page is a data file.",
+    "api": "/api",
+    "evidence": [
+      {
+        "label": "architecture",
+        "href": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/ARCHITECTURE.md"
+      },
+      {
+        "label": "API docs",
+        "href": "https://coach-analyzer.vercel.app/docs"
+      }
+    ]
+  },
+  "performance": {
+    "indexes": "6 indexes on the query paths (analyses by athlete, sessions by date)",
+    "cache": "cache headers on the read endpoints"
+  },
+  "media": {
+    "caseStudy": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/CASE-STUDY.md"
+  }
 }
