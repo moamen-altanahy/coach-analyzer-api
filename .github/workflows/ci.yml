@@ -63,6 +63,11 @@ jobs:
           LOAD_P95_BUDGET_MS: '2000'
         run: node scripts/load-test.mjs
 
+      - name: Dependency audit, published and not fatal unless a critical advisory
+        run: |
+          npm audit --json > audit.json 2>/dev/null || true
+          node -e "const a=require('./audit.json');const m=(a.metadata&&a.metadata.vulnerabilities)||{};console.log('critical',m.critical||0,'high',m.high||0,'moderate',m.moderate||0,'low',m.low||0);if((m.critical||0)>0){console.error('critical advisories');process.exit(1)}"
+
       - name: Write the status numbers from this run
         run: |
           node scripts/status-report.mjs \
@@ -70,6 +75,7 @@ jobs:
             --tests test-results.json \
             --load load-results.json \
             --e2e-log e2e.log \
+            --audit audit.json \
             --out status.json
 
       - name: Stop the app and show its log
@@ -84,6 +90,7 @@ jobs:
             coverage
             test-results.json
             load-results.json
+            audit.json
             e2e.log
             status.json
 

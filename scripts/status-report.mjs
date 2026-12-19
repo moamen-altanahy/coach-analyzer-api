@@ -11,6 +11,25 @@ const readJson = (path) => (path && existsSync(path) ? JSON.parse(readFileSync(p
 const coverage = readJson(arg('coverage', 'coverage/coverage-summary.json'));
 const tests = readJson(arg('tests', arg('jest', 'test-results.json')));
 const load = readJson(arg('load', 'load-results.json'));
+const auditRaw = readJson(arg('audit', 'audit.json'));
+
+// The dependency audit is published, not hidden: counts by severity from the tool's own output.
+function summarizeAudit(raw) {
+    if (!raw) return null;
+    const m = raw.metadata && raw.metadata.vulnerabilities;
+    if (m) {
+        return { tool: 'npm audit', critical: m.critical || 0, high: m.high || 0, moderate: m.moderate || 0, low: m.low || 0,
+            total: (m.critical || 0) + (m.high || 0) + (m.moderate || 0) + (m.low || 0), at: new Date().toISOString().slice(0, 10) };
+    }
+    const deps = Array.isArray(raw) ? raw : (raw.dependencies || []);
+    if (deps.length) {
+        let n = 0;
+        for (const d of deps) n += (d.vulns || []).length;
+        return { tool: 'pip-audit', critical: 0, high: 0, moderate: 0, low: 0, total: n,
+            note: 'pip-audit reports advisories without severity scores', at: new Date().toISOString().slice(0, 10) };
+    }
+    return null;
+}
 const e2eLog = arg('e2e-log', null);
 const out = arg('out', 'status.json');
 const whatsNewPath = arg('whats-new', 'docs/whats-new.json');
@@ -59,6 +78,7 @@ const status = {
         errors: load?.errors ?? 0,
         rateLimited: load?.rateLimited ?? 0,
     },
+    audit: summarizeAudit(auditRaw),
     whatsNew,
 };
 
