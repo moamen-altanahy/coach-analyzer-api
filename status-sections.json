@@ -31,11 +31,14 @@
       "path": "/api/coaches?limit=abc"
     },
     "rateLimit": {
-      "method": "GET",
-      "path": "/api/summary",
-      "times": 130
+      "path": "/demo/limited",
+      "times": 6
     },
-    "docs": "/docs"
+    "docs": "/docs",
+    "permission": {
+      "method": "GET",
+      "path": "/demo/forbidden"
+    }
   },
   "p95BudgetMs": 2000,
   "data": {

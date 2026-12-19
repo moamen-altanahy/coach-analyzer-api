@@ -173,6 +173,41 @@ function installExpress(app, opts) {
 }
 
 // For a plain http handler (no Express): answers the operations routes and returns true when it did.
+const _demoHits = new Map();
+function demoGate(client) {
+  const budget = Number(process.env.DEMO_LIMIT_BUDGET || 5);
+  const windowMs = Number(process.env.DEMO_LIMIT_WINDOW || 60) * 1000;
+  const now = Date.now();
+  const hits = (_demoHits.get(client) || []).filter((t) => now - t < windowMs);
+  if (hits.length >= budget) {
+    _demoHits.set(client, hits);
+    return { ok: false, retryAfter: Math.ceil((windowMs - (now - hits[0])) / 1000) + 1, budget };
+  }
+  hits.push(now);
+  _demoHits.set(client, hits);
+  return { ok: true, remaining: budget - hits.length, budget };
+}
+
+function demoLimited(req, res, send) {
+  const client = (req.socket && req.socket.remoteAddress) || 'unknown';
+  const gate = demoGate(client);
+  if (!gate.ok) {
+    res.setHeader('Retry-After', String(gate.retryAfter));
+    return send(429, { error: 'rate limited', budget: gate.budget + ' per minute', retryAfter: gate.retryAfter,
+      note: 'the same limiter a real client hits, on a read-only route' });
+  }
+  return send(200, { ok: true, remaining: gate.remaining, budget: gate.budget + ' per minute' });
+}
+
+function demoForbidden(req, res, send) {
+  const role = (req.headers && (req.headers['x-demo-role'] || req.headers['X-Demo-Role'])) || 'none';
+  if (role !== 'admin') {
+    return send(403, { error: 'this route requires the admin role', required: 'admin', given: role,
+      note: 'the demo visitor holds no role, so the guard refuses before any work is done' });
+  }
+  return send(200, { ok: true, role });
+}
+
 async function handleRaw(req, res, opts) {
   const o = opts || {};
   const url = new URL(req.url || '/', 'http://localhost');
@@ -192,6 +227,8 @@ async function handleRaw(req, res, opts) {
     body.request_id = rid;
     return send(ok ? 200 : 503, body);
   }
+  if (p === '/demo/limited') return demoLimited(req, res, send);
+  if (p === '/demo/forbidden') return demoForbidden(req, res, send);
   if (p === '/status.json') return send(200, statusBody(o.statusFile));
   if (p === '/status-sections.json') {
     let body = '{}';
