@@ -158,6 +158,19 @@ function installExpress(app, opts) {
     }
     return res.status(200).set('Cache-Control', 'no-store').json({ ok: true, role });
   });
+  app.get('/demo/video', (req, res) => {
+    const _p = require('node:path'); const _f = require('node:fs');
+    const file = [_p.join(ROOT, 'docs', 'walkthrough-video.mp4'),
+                  _p.join(ROOT, '..', 'docs', 'walkthrough-video.mp4'),
+                  _p.join(process.cwd(), 'docs', 'walkthrough-video.mp4')].find((c) => _f.existsSync(c));
+    if (!file) {
+      return res.status(404).set('Cache-Control', 'no-store')
+        .json({ error: 'no recording for this project yet', expected: 'docs/walkthrough-video.mp4' });
+    }
+    res.setHeader('Content-Type', 'video/mp4');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return _f.createReadStream(file).pipe(res);
+  });
   // One JSON access-log line per request, carrying the request id the app already sets.
   app.use((req, res, next) => {
     const started = process.hrtime.bigint();
