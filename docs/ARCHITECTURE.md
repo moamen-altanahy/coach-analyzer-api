@@ -55,5 +55,5 @@ coverage of 97.2% statements (89.36% branches, 100% functions) and a p95 of 17.5
 
 - The dataset is a snapshot of one Wikipedia revision; a new season means re-running the scraper.
 - The static preview serves precomputed stats and does not query the database.
-- No restore drill recorded; the SQLite file is the dataset and is reproducible from the scraper.
-- No staging deployment with its own database.
+- A restore drill runs and its report is committed: `scripts/restore-drill.py` restores a backup into a scratch database and compares every table's row count; the last run compared 4 tables and 883 rows and they matched (`docs/restore-drill.json`).
+- No staging deployment is live yet: the branch and the Vercel project exist and the deploy is scheduled.

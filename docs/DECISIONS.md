@@ -40,5 +40,5 @@ queries.
 ## Limits of the free tier
 
 - The SQLite dataset is a snapshot, refreshed by re-running the scraper.
-- No restore drill recorded; the file is reproducible from the pinned revision.
-- No staging deployment with its own database.
+- A restore drill runs and its report is committed: `scripts/restore-drill.py` restores a backup into a scratch database and compares every table's row count; the last run compared 4 tables and 883 rows and they matched (`docs/restore-drill.json`).
+- No staging deployment is live yet: the branch and the Vercel project exist and the deploy is scheduled.
