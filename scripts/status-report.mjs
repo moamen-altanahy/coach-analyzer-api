@@ -90,4 +90,9 @@ const status = {
 };
 
 writeFileSync(out, JSON.stringify(status, null, 2) + '\n');
+// Loud, not silent: an impossible triple still gets written (so the page can say why) and the run fails.
+if (!consistent) {
+    console.error(`status: the test counts do not add up - ${passed} passed plus ${failed} failed against ${total}`);
+    process.exitCode = 2;
+}
 console.log(`status written to ${out}: ${status.tests.total} tests, coverage lines ${status.coverage.lines}%`);
