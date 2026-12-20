@@ -1,17 +1,19 @@
 {
   "generated": true,
-  "generatedAt": "2026-12-18T12:18:49.706Z",
-  "commit": "501c4db7477243d7823a12f7825e10acfcd3929e",
+  "generatedAt": "2026-12-20T01:22:55.004Z",
+  "commit": "d6247db2fff8984a2fa6bd38d4210e6a2d369f70",
   "branch": "main",
-  "runId": "50293739206",
-  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/50293739206",
+  "runId": "50564539644",
+  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/50564539644",
   "tests": {
     "unit": 27,
     "integration": 0,
     "e2e": 10,
+    "skipped": 0,
     "total": 37,
     "passed": 37,
-    "failed": 0
+    "failed": 0,
+    "valid": true
   },
   "coverage": {
     "statements": 97.2,
@@ -20,10 +22,19 @@
     "lines": 97.2
   },
   "load": {
-    "p95Ms": 17.5,
+    "p95Ms": 27.3,
     "requests": 200,
     "errors": 0,
     "rateLimited": 0
+  },
+  "audit": {
+    "tool": "npm audit",
+    "critical": 0,
+    "high": 0,
+    "moderate": 0,
+    "low": 0,
+    "total": 0,
+    "at": "2026-12-20"
   },
   "whatsNew": [
     "A production status page at /status showing the CI numbers and a live health probe.",
