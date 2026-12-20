@@ -254,8 +254,11 @@ async function handleRaw(req, res, opts) {
   }
   if (p === '/demo/video') {
     // Served from the project's own docs/, and absent means a 404 with a reason, never HTML at 200.
-    const file = require('node:path').join(ROOT, 'docs', 'walkthrough-video.mp4');
-    if (!require('node:fs').existsSync(file)) {
+    const _p = require('node:path'); const _f = require('node:fs');
+    const file = [_p.join(ROOT, 'docs', 'walkthrough-video.mp4'),
+                  _p.join(ROOT, '..', 'docs', 'walkthrough-video.mp4'),
+                  _p.join(process.cwd(), 'docs', 'walkthrough-video.mp4')].find((c) => _f.existsSync(c));
+    if (!file) {
       return send(404, { error: 'no recording for this project yet', expected: 'docs/walkthrough-video.mp4' });
     }
     res.setHeader('Content-Type', 'video/mp4');
