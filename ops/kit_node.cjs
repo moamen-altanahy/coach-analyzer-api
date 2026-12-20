@@ -252,6 +252,16 @@ async function handleRaw(req, res, opts) {
     try { return send(200, await o.demoTxn()); }
     catch (e) { return send(500, { error: String((e && e.message) || e) }); }
   }
+  if (p === '/demo/video') {
+    // Served from the project's own docs/, and absent means a 404 with a reason, never HTML at 200.
+    const file = require('node:path').join(ROOT, 'docs', 'walkthrough-video.mp4');
+    if (!require('node:fs').existsSync(file)) {
+      return send(404, { error: 'no recording for this project yet', expected: 'docs/walkthrough-video.mp4' });
+    }
+    res.setHeader('Content-Type', 'video/mp4');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return require('node:fs').createReadStream(file).pipe(res);
+  }
   if (p === '/demo/limited') return demoLimited(req, res, send);
   if (p === '/demo/forbidden') return demoForbidden(req, res, send);
   if (p === '/status.json') return send(200, statusBody(o.statusFile));

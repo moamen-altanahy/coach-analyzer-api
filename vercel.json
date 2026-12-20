@@ -12,7 +12,8 @@
           "api/docs.html",
           "node_modules/swagger-ui-dist/**",
           "status.json",
-          "ops/**"
+          "ops/**",
+          "docs/walkthrough-video.mp4"
         ]
       }
     }
