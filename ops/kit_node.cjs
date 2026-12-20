@@ -135,6 +135,29 @@ function installExpress(app, opts) {
       catch (e) { res.status(500).json({ error: String((e && e.message) || e) }); }
     });
   }
+  // The limiter and the guard, registered where an Express app can actually reach them: the raw
+  // handler's copies are never on an Express route, which left both answering the app's HTML at 200.
+  app.get('/demo/limited', (req, res) => {
+    const client = (req.socket && req.socket.remoteAddress) || 'unknown';
+    const gate = demoGate(client);
+    if (!gate.ok) {
+      res.setHeader('Retry-After', String(gate.retryAfter));
+      return res.status(429).set('Cache-Control', 'no-store')
+        .json({ error: 'rate limited', budget: gate.budget + ' per minute', retryAfter: gate.retryAfter,
+                note: 'the same limiter a real client hits, on a read-only route' });
+    }
+    return res.status(200).set('Cache-Control', 'no-store')
+      .json({ ok: true, remaining: gate.remaining, budget: gate.budget + ' per minute' });
+  });
+  app.get('/demo/forbidden', (req, res) => {
+    const role = String((req.headers && req.headers['x-demo-role']) || 'none');
+    if (role !== 'admin') {
+      return res.status(403).set('Cache-Control', 'no-store')
+        .json({ error: 'this route requires the admin role', required: 'admin', given: role,
+                note: 'the demo visitor holds no role, so the guard refuses before any work is done' });
+    }
+    return res.status(200).set('Cache-Control', 'no-store').json({ ok: true, role });
+  });
   // One JSON access-log line per request, carrying the request id the app already sets.
   app.use((req, res, next) => {
     const started = process.hrtime.bigint();
