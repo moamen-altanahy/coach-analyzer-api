@@ -19,6 +19,15 @@ const DEFAULT_PAGE = path.join(__dirname, 'status.html');
 const DEFAULT_ERRORS = process.env.ERROR_SINK_FILE || '/tmp/client-errors.jsonl';
 const STARTED_AT = Date.now();
 
+function commitId() {
+  const env = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT;
+  if (env) return String(env).slice(0, 12);
+  try {
+    const p = require('node:path').join(__dirname, '..', 'COMMIT');
+    return require('node:fs').readFileSync(p, 'utf8').trim().slice(0, 12);
+  } catch (e) { return 'dev'; }
+}
+
 function log(level, msg, fields) {
   const line = JSON.stringify(Object.assign({ ts: new Date().toISOString(), level, msg }, fields || {}));
   process.stdout.write(line + '\n');
@@ -62,7 +71,7 @@ async function healthBody(opts) {
       status: ok ? 'ok' : 'degraded',
       app: opts.appName || 'app',
       version: opts.version || process.env.APP_VERSION || '1.2.0',
-      commit: String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT || 'dev').slice(0, 12),
+      commit: commitId(),
       uptimeSeconds: Math.round((Date.now() - STARTED_AT) / 1000),
       checks,
     },
