@@ -96,6 +96,10 @@ jobs:
             e2e.log
             status.json
 
+      - name: Coverage threshold
+        run: |
+          node -e "const c=require('./coverage/coverage-summary.json').total;const min=Number(process.env.COVERAGE_MIN||75);const lines=c.lines.pct;console.log('lines coverage',lines,'% against a floor of',min,'%');if(lines<min){console.error('coverage below the floor');process.exit(1)}"
+
       - name: Commit the status file so the deployment shows this run
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
