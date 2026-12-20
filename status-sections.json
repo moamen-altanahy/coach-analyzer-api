@@ -25,7 +25,13 @@
     "detail": " The rollback button is not offered here, and that is deliberate: this app opens its database read-only, so there is no write path to put inside a transaction. Rather than animate one, the page says so."
   },
   "staging": {},
-  "monitoring": {},
+  "monitoring": {
+    "drill": {
+      "ok": true,
+      "summary": "backup and restore drill run 2026-12-20T00:04:08Z: 4 tables and 883 rows in the live database, identical after restoring the backup into a scratch file",
+      "log": "https://github.com/moamen-altanahy/coach-analyzer-api/raw/main/docs/restore-drill.json"
+    }
+  },
   "demo": {
     "validation": {
       "method": "GET",

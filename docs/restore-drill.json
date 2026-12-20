@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "source": "coach.db",
+  "startedAt": "2026-12-20T00:04:08Z",
+  "tables": {
+    "clubs": 51,
+    "coaches": 306,
+    "meta": 5,
+    "stints": 521
+  },
+  "restored": {
+    "clubs": 51,
+    "coaches": 306,
+    "meta": 5,
+    "stints": 521
+  },
+  "rows": 883,
+  "summary": "backup and restore drill run 2026-12-20T00:04:08Z: 4 tables and 883 rows in the live database, identical after restoring the backup into a scratch file",
+  "finishedAt": "2026-12-20T00:04:08Z"
+}
