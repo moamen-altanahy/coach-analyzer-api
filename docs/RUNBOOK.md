@@ -1,48 +1,71 @@
-# Runbook — Coach Analyzer: Premier League Managers
+# Runbook — Coach Analyzer
 
-## Run it locally
+## 1. Check the service
+
+```bash
+curl -s https://coach-analyzer.vercel.app/health | jq .
+curl -s https://coach-analyzer.vercel.app/api/stats | jq '.clubs | length'
+```
+
+`/health` checks the SQLite database; `/api/stats` returns the analysed view, the fastest proof that the dataset is present and the
+queries work.
+
+## 2. Rebuild the dataset
+
+```bash
+pip install -r requirements.txt
+python analysis/scrape.py        # fetches the pinned Wikipedia revision into SQLite
+python analysis/build_stats.py   # recomputes the stats the static preview uses
+```
+
+## 3. Run the API and the page
 
 ```bash
 npm ci
-node api/server.js
+node server.js                   # http://127.0.0.1:3000
 ```
 
-Then open http://127.0.0.1:3000/health — it answers `{"status":"ok"}` when the database is reachable.
-
-## Environment
+## 4. Environment
 
 | Variable | Meaning |
 | --- | --- |
-| `PORT` | Port the app listens on |
-| `DATABASE_URL` | Database connection string where the project uses a server |
-| `RATE_LIMIT` / `WRITE_LIMIT_PER_HOUR` | Per-client request budgets |
-| `GIT_COMMIT` | Commit shown on `/health`; CI sets it |
-| `APP_VERSION` | Version shown on `/health` |
+| `DB_PATH` | path to the SQLite file, when it is not the one in the repo |
+| `RATE_LIMIT` | request budget per client |
+| `APP_VERSION` | reported on `/health` |
 
-## Tests
+## 5. Tests, the way CI runs them
 
 ```bash
-node scripts/test-run.mjs 'tests/*.test.js'
-node scripts/load-test.mjs        # p95 against a running copy
+pytest -q                        # scraper and analysis tests
+npm test                         # API tests (node:test) with coverage
+node tests/api.e2e.mjs           # end-to-end against a running app
+node scripts/load-test.mjs       # 200 requests
+node scripts/status-report.mjs   # writes status.json
 ```
 
-## Deploy
+## 6. Deploy
 
-Push to `main`; CI runs the suite, writes `status.json`, commits it back, and the host deploys that commit.
-Push to `staging` for the second deployment with its own data.
+Push to `main`; Vercel deploys the API. The static preview is published separately to Surge and serves the precomputed stats.
 
-## Rollback
+## 7. Rollback
 
-Revert the bad commit on `main` and push. The host redeploys the previous commit; `status.json` follows it,
-so the status page always describes the code that is serving.
+Revert the commit and push. The dataset is a file in the repo, so rolling back the commit rolls back the numbers as well.
 
-## Restore from backup
+## 8. Data refresh
 
-The database is a single SQLite file committed with the repository; restoring it is `git checkout db/coach.db` from the last good commit, or re-running `python3 scraper/scrape.py` to rebuild it from the source tables.
+Re-run the scraper against a chosen Wikipedia revision, rebuild the stats, commit both the SQLite file and `web/stats.json`. The README
+records the revision the current data came from (1386085327), so a refresh is a visible change rather than a silent one.
 
-## When something looks wrong
+## 9. When something looks wrong
 
-1. `curl -s <url>/health` — 503 means a dependency is down; the body names which one.
-2. `<url>/status` — the numbers from the last CI run, including the run link.
-3. Grep the log for the request id the user reported: `requestId=<id>`.
-4. `curl -s <url>/api/errors/summary` — the last client-side errors with their request ids.
+1. `GET /health` — the database check.
+2. `GET /api/stats` — an empty view means the scraper did not run.
+3. `GET /api/clubs/:id` — one club with its stints, to compare against the source page.
+4. Take the request id from the response headers and grep the logs.
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| API returns old numbers | the SQLite file was not rebuilt after a scraper change | re-run the scraper and rebuild the stats |
+| Static preview and API disagree | the preview serves `web/stats.json`, a snapshot | rebuild the stats file |
+| A stint looks wrong | the source page changed | check the pinned revision and re-scrape |
+| Win percentage disagrees with wins and matches | should not happen: a test asserts it | capture the row; treat as a bug |

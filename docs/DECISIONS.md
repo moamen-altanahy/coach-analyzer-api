@@ -1,43 +1,44 @@
-# Technical decisions — Coach Analyzer: Premier League Managers
+# Technical decisions — Coach Analyzer
 
-Each decision below is the one the running deployment actually takes, with the reason and the cost.
+## D-001 — The scraper pins a Wikipedia revision
 
-## 1. Status numbers are generated files
+**Chosen.** The data is fetched through the MediaWiki API at revision 1386085327 and recorded in the README.
+**Rejected.** Scraping the live page on each run.
+**Why.** A dataset has to be reproducible: "the numbers came from this revision" is a claim a reviewer can check, while "the page
+looked like this in December" is not.
+**Cost.** A new season means choosing a new revision and re-running everything.
 
-`status.json` is written by CI from the runner's own output and committed back with `[skip ci]`. A number
-typed into the page would be a claim; this is a measurement. The committed copy says `"generated": false`
-until a real run replaces it, so an unmeasured deployment is visible as one.
+## D-002 — SQLite, not a server database
 
-## 2. One operations surface for every project
+**Chosen.** One SQLite file holds managers, stints and clubs; the API reads it with `node:sqlite`.
+**Rejected.** Postgres for a read-only dataset of a few thousand rows.
+**Why.** The data is small, read-only and shipped with the repo; a database server would add a dependency for no gain.
+**Cost.** Writes would be awkward if the project ever needed them, and concurrent writers would be limited.
 
-`/health`, `/status`, `/status.json`, `/api/errors` and `/api/errors/summary` are the same shape in every
-project of the set, so a monitor, a load test and a reviewer only have to learn them once.
+## D-003 — The API queries the database
 
-## 3. The access log is JSON lines on stdout
+**Chosen.** The Express routes run SQL against SQLite; the static preview is the only consumer of the precomputed stats file.
+**Rejected.** Serving `stats.json` from the API and calling it an API.
+**Why.** An API that returns a file is a file. The interesting claim is that the backend answers questions, and a reviewer can see the
+queries.
+**Cost.** Every endpoint pays a query, which is why the measured p95 matters.
 
-One object per request with the request id, method, path, status and duration. Any collector reads it
-without a parser, and the request id matches the one the user sees in an error message.
+## D-004 — A retention view, not only totals
 
-## 4. Error tracking is internal
+**Chosen.** Churn per club, tenure, caretaker share, decade cohorts, one-stint share and yearly turnover are computed from the stints.
+**Rejected.** A leaderboard of win percentages.
+**Why.** A win percentage says nothing about a manager's job; the retention view answers the question a club actually asks.
+**Cost.** The analysis is more code and more tests than a table of totals.
 
-The browser posts uncaught errors to `POST /api/errors`; the row keeps the message, stack, url, user agent
-and request id. The summary endpoint reports the count and the last few. No third-party account is needed
-and none is assumed, so the tracking works on any host.
+## D-005 — Numbers on the status page come from the run
 
-## 5. Rate limits are configuration
-
-The limit and window come from the environment (`RATE_LIMIT`, `WRITE_LIMIT_PER_HOUR`), so the CI run can
-raise them and the login and write routes keep their own tighter budgets.
-
-## 6. The database is read-only at runtime
+**Chosen.** `status.json` is written from the test, e2e and load outputs.
+**Rejected.** Typed numbers.
+**Why.** The page must describe the deployed code.
+**Cost.** CI needs write permission, and the commit carrying the numbers deploys.
 
 ## Limits of the free tier
 
-- The database is read-only and committed with the repo, so there is no write path to secure; writes happen only in the offline scraper.
-- Vercel's function filesystem is read-only, so the SQLite file ships inside the deployment bundle.
-
-## What is deliberately not here
-
-- No background worker, queue or cron that the hosting plan does not provide.
-- No claim of a global rate limit where the host runs several stateless instances.
-- No customer data, no real personal data and no shared credentials in the seed.
+- The SQLite dataset is a snapshot, refreshed by re-running the scraper.
+- No restore drill recorded; the file is reproducible from the pinned revision.
+- No staging deployment with its own database.

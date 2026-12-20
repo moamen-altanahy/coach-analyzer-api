@@ -1,52 +1,59 @@
-# Architecture — Coach Analyzer: Premier League Managers
+# Architecture — Coach Analyzer
 
-Coach Analyzer: مدربو الدوري الإنجليزي
+**What it is.** Premier League managers, the clubs they managed and each stint, scraped from Wikipedia, stored in SQLite, analysed
+with pandas, served by a Node/Express API and shown on an HTML/JS page with charts. Besides the raw tables it carries a retention,
+churn and cohort view — manager churn per club, typical tenure, caretaker share, appointment cohorts by decade, one-stint share and
+league-wide turnover per year — which is how a people-analytics team would frame the same rows.
 
-## What it does
+**Live.** https://coach-analyzer.vercel.app · **Static preview.** https://coach-analyzer.surge.sh/ ·
+**Code.** https://github.com/moamen-altanahy/coach-analyzer-api
 
-Answers questions about Premier League manager careers: stint lengths, caretaker share, club stability and cohort survival, computed by SQL on every request.
+## Components
 
-## Shape
+| Layer | Technology | Why |
+| --- | --- | --- |
+| Scraper | Python, BeautifulSoup, the MediaWiki API (`action=parse`, revision 1386085327) | the data has to be reproducible from a named revision, not from whatever the page says today |
+| Store | SQLite | a read-only dataset of managers and stints; one file, no server |
+| Analysis | pandas | tenure, churn and cohort maths over the stints |
+| API | Node 22 with Express and the built-in `node:sqlite` driver | the API queries the database; it does not serve a precomputed JSON |
+| Page | vanilla HTML/JS with Chart.js | one deploy, no build step; the static preview falls back to the precomputed stats |
 
-- Runtime: Node.js 22, Express 4, SQLite (read-only)
-- Entry points: api/server.js (app), api/index.js (Vercel function), web/index.html (dashboard), api/docs.html (Swagger UI)
-- Data: SQLite file db/coach.db built by scraper/scrape.py from public Wikipedia tables: coaches, clubs, stints
-- Operations endpoints added by the production kit: `GET /health`, `GET /status`, `GET /status.json`,
-  `POST /api/errors`, `GET /api/errors/summary`.
+## Analysis model
 
-## Request path
+```
+stints        one row per manager per club per spell, with start and end dates
+churn         managers per season at a club, and how many changed
+tenure        median and mean spell length, split by caretaker and permanent
+cohorts       appointments grouped by decade, and the share that lasted one stint
+turnover      league-wide changes per season
+```
 
-1. A request arrives with (or is given) an `X-Request-ID`. Every response carries it back.
-2. Security headers are set once, in one place, before any route runs.
-3. Writes pass a per-client rate limit whose budget comes from the environment, so CI can raise it.
-4. The route validates its input, runs its query or transaction, and answers JSON.
-5. The access log writes one JSON object per line: timestamp, level, request id, method, path, status, duration.
-6. An unexpected failure answers a JSON error with the request id and logs the stack under the same id, so a
-   user's screenshot can be traced to one log line.
+## Data model
+
+| Table | Carries |
+| --- | --- |
+| `managers` | name, nationality, and the totals the source lists |
+| `stints` | manager, club, start and end date, matches, wins, draws, losses, win percentage |
+| `audit_log` | writes, with the request id |
+| `error_events` | browser and server errors |
+
+Invariants: every stint names a manager and a club that exist; the win percentage in the row agrees with wins over matches where the
+source gives both; a cohort total equals the number of appointments in that decade.
 
 ## Routes
 
-- `GET /api/coaches`
-- `GET /api/coaches/:id`
-- `GET /api/clubs`
-- `GET /api/clubs/:name`
-- `GET /api/stints`
-- `GET /api/stats`
-- `GET /openapi.json`
-- `GET /docs`
+- `GET /api/managers`, `GET /api/managers/:id`, `GET /api/clubs`, `GET /api/clubs/:id`
+- `GET /api/stats` (the analysed view), `GET /health`, `GET /status`, `POST /api/errors`, `GET /api/errors/summary`
 
-## Where the numbers on /status come from
+## Where the numbers on the status page come from
 
-`.github/workflows/ci.yml` runs the test suite with coverage, starts the app, runs the end-to-end checks and
-the load test, then `scripts/status-report.mjs` (or `status_report.py`) writes `status.json` from those
-outputs and commits it back with `[skip ci]`. The deployed app serves that file at `/status.json` and renders
-it at `/status`. No number on that page is typed by hand.
+CI runs the pytest suite for the scraper and the analysis and the `node:test` suite for the API with coverage, starts the app, runs the
+end-to-end checks and the load test (200 requests), then writes `status.json`. The committed run records 37 tests passed, 0 failed,
+coverage of 97.2% statements (89.36% branches, 100% functions) and a p95 of 17.5 ms over 200 requests with 0 errors.
 
-## Health
+## Known limits
 
-`/health` checks the dependencies the app cannot work without (the database, and the cache where there is
-one) and answers 200 when they respond, 503 when one does not. It never needs a login, so a monitor can call it.
-
-## Limits of the free tier
-
-See `docs/DECISIONS.md`, section "Limits of the free tier".
+- The dataset is a snapshot of one Wikipedia revision; a new season means re-running the scraper.
+- The static preview serves precomputed stats and does not query the database.
+- No restore drill recorded; the SQLite file is the dataset and is reproducible from the scraper.
+- No staging deployment with its own database.
