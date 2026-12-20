@@ -13,6 +13,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
+// The portfolio's report pages read these public endpoints from the browser.
+const ALLOW_ORIGIN = 'https://moamen-altanahy.github.io';
 const DEFAULT_STATUS = process.env.STATUS_FILE || path.join(ROOT, 'status.json');
 const DEFAULT_SECTIONS = path.join(ROOT, 'status-sections.json');
 const DEFAULT_PAGE = path.join(__dirname, 'status.html');
@@ -216,12 +218,14 @@ function installExpress(app, opts) {
   });
   app.get('/status.json', async (req, res) => {
     const body = await freshStatusBody(o);
-    res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache').send(body);
+    res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache')
+      .set('Access-Control-Allow-Origin', ALLOW_ORIGIN).send(body);
   });
   app.get('/status-sections.json', (req, res) => {
     let body = '{}';
     try { body = fs.readFileSync(DEFAULT_SECTIONS, 'utf8'); } catch (e) { /* pending is the default */ }
-    res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache').send(body);
+    res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache')
+      .set('Access-Control-Allow-Origin', ALLOW_ORIGIN).send(body);
   });
   app.get('/status', (req, res) => {
     // The page ships its own inline script and styles, so it needs a policy that allows them.
@@ -329,11 +333,13 @@ async function handleRaw(req, res, opts) {
   if (p === '/demo/limited') return demoLimited(req, res, send);
   if (p === '/demo/forbidden') return demoForbidden(req, res, send);
   if (p === '/status.json') {
+    res.setHeader('Access-Control-Allow-Origin', ALLOW_ORIGIN);
     const body = await freshStatusBody(o);
     let parsed; try { parsed = JSON.parse(body); } catch (e) { parsed = { generated: false }; }
     return send(200, parsed);
   }
   if (p === '/status-sections.json') {
+    res.setHeader('Access-Control-Allow-Origin', ALLOW_ORIGIN);
     let body = '{}';
     try { body = fs.readFileSync(DEFAULT_SECTIONS, 'utf8'); } catch (e) { /* pending is the default */ }
     return send(200, body);
