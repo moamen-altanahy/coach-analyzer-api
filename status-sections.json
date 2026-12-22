@@ -24,7 +24,9 @@
     "label": "the scraped Premier League tables",
     "detail": " The rollback button is not offered here, and that is deliberate: this app opens its database read-only, so there is no write path to put inside a transaction. Rather than animate one, the page says so."
   },
-  "staging": {},
+  "staging": {
+    "url": "https://coach-analyzer-staging.vercel.app"
+  },
   "monitoring": {
     "drill": {
       "ok": true,
