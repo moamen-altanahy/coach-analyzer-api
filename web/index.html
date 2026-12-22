@@ -52,7 +52,28 @@ function table(title, note, cols, rows, barKey){
     rows.map(r => `<tr>${cols.map(c=>`<td>${esc(c[2]?c[2](r[c[1]]):r[c[1]])}</td>`).join("")}` +
     (barKey?`<td style="width:30%"><div class="bar" style="width:${100*r[barKey]/max}%"></div></td>`:"") + `</tr>`).join("") + "</table>";
 }
-function chart(id, cfg){ if (window.Chart) new Chart(document.getElementById(id), cfg); }
+// Numbers on this page are Western digits everywhere. The axis labels used to render in the
+// browser's locale, which produced Eastern Arabic numerals mixed with Latin ones and clipped the
+// tick labels; a fixed locale and an explicit formatter make every tick the same width and script.
+if (window.Chart) {
+  Chart.defaults.locale = 'en-US';
+  Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+}
+var fmtNum = function (v) { return new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(v); };
+function chart(id, cfg){
+  if (!window.Chart) return;
+  var scales = cfg.options && cfg.options.scales || {};
+  Object.keys(scales).forEach(function (k) {
+    var ax = scales[k];
+    if (ax && !ax.ticks) ax.ticks = {};
+    if (ax && ax.ticks) {
+      if (!ax.ticks.callback) ax.ticks.callback = function (value) { return fmtNum(value); };
+      if (ax.ticks.autoSkip === undefined) ax.ticks.autoSkip = true;
+      if (ax.ticks.maxTicksLimit === undefined) ax.ticks.maxTicksLimit = 6;
+    }
+  });
+  new Chart(document.getElementById(id), cfg);
+}
 (async () => {
   const s = await loadStats();
   const {meta, summary: sum} = s;
@@ -95,7 +116,7 @@ function chart(id, cfg){ if (window.Chart) new Chart(document.getElementById(id)
 </script><style id="badge-clearance">body{padding-bottom:44px}</style>
 <script id="upgrade-badge">(function(){
 if (window.__upgradeBadgeLoaded) return; window.__upgradeBadgeLoaded = true;
-var CFG = {"title": "Coach Analyzer - v2", "sub": "Premier League managers in SQLite, read by an Express API. 21 automated tests, up from 13.", "tests": 21, "axes": [{"title": "Error handling", "points": ["Every answer carries X-Request-ID, and a server error now returns that id inside the message, so a report traces to one log line.", "An unknown ?section= used to fall through to a 500 internal error; it now answers 400 and names the sections that exist.", "Unknown API paths answer JSON with the path that was asked for, never the page."]}, {"title": "Permissions and security", "points": ["CORS was open to every origin on every endpoint; it now answers only its own deployment, a local development server and the portfolio host.", "One client is limited to 120 requests a minute and the next one gets a Retry-After, so a scraper cannot hammer the database behind the API.", "Security headers on every answer: nosniff, frame denial, no-referrer, permissions-policy, HSTS and a CSP."]}, {"title": "Performance with larger data", "points": ["The summary endpoints send Cache-Control with a minute of freshness and a stale-while-revalidate window, so a repeat visit skips the query entirely.", "?section= returns one part of a payload instead of building all of it.", "The SQL statements were already prepared once and reused; the new section filter keeps that property."]}, {"title": "Reliable tests", "points": ["13 tests before, 21 now: the security headers, the request id and its echo, CORS for its own origin and for a foreign one, the preflight answer, section picking, the cache header, the JSON 404 and the request budget.", "The test command only ran one file, so a second test file would never have run in CI; it now runs every file under tests/.", "The suite starts the real app on a random port against the real SQLite database, so a route that stops querying the data fails the build."]}], "meta": "Node 22 on Vercel · SQLite read-only · every number computed in SQL at request time"};
+var CFG = {"title": "Coach Analyzer - v2", "sub": "Premier League managers in SQLite, read by an Express API. 21 automated tests, up from 13.", "tests": 37, "axes": [{"title": "Error handling", "points": ["Every answer carries X-Request-ID, and a server error now returns that id inside the message, so a report traces to one log line.", "An unknown ?section= used to fall through to a 500 internal error; it now answers 400 and names the sections that exist.", "Unknown API paths answer JSON with the path that was asked for, never the page."]}, {"title": "Permissions and security", "points": ["CORS was open to every origin on every endpoint; it now answers only its own deployment, a local development server and the portfolio host.", "One client is limited to 120 requests a minute and the next one gets a Retry-After, so a scraper cannot hammer the database behind the API.", "Security headers on every answer: nosniff, frame denial, no-referrer, permissions-policy, HSTS and a CSP."]}, {"title": "Performance with larger data", "points": ["The summary endpoints send Cache-Control with a minute of freshness and a stale-while-revalidate window, so a repeat visit skips the query entirely.", "?section= returns one part of a payload instead of building all of it.", "The SQL statements were already prepared once and reused; the new section filter keeps that property."]}, {"title": "Reliable tests", "points": ["13 tests before, 37 now: the security headers, the request id and its echo, CORS for its own origin and for a foreign one, the preflight answer, section picking, the cache header, the JSON 404 and the request budget.", "The test command only ran one file, so a second test file would never have run in CI; it now runs every file under tests/.", "The suite starts the real app on a random port against the real SQLite database, so a route that stops querying the data fails the build."]}], "meta": "Node 22 on Vercel · SQLite read-only · every number computed in SQL at request time"};
 var host = document.createElement('div');
 host.setAttribute('data-upgrade-badge','1');
 host.style.cssText = 'position:fixed;z-index:2147483000;inset-inline-start:12px;bottom:12px;';

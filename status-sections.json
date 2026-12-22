@@ -78,6 +78,7 @@
     "Free tier only: there is no uptime SLA, and the first request after an idle period can take seconds while the function starts.",
     "The deployment quota is shared across all 22 projects and can be exhausted. On 21 December 2026 it was, and new builds were refused with no warning on the site.",
     "The staging deployment exists but has no database configured, so it writes to a temporary file and its data does not survive a deployment. Staging proves the build, not the storage.",
-    "Data lives in a Neon free-tier Postgres with the storage and transfer limits that come with it."
+    "Data lives in a Neon free-tier Postgres with the storage and transfer limits that come with it.",
+    "The interface is English only. There is no Arabic UI yet, and the chart labels and tick numbers are Western digits throughout rather than the browser's locale."
   ]
 }

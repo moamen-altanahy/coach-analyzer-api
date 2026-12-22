@@ -57,3 +57,13 @@ coverage of 97.2% statements (89.36% branches, 100% functions) and a p95 of 17.5
 - The static preview serves precomputed stats and does not query the database.
 - A restore drill runs and its report is committed: `scripts/restore-drill.py` restores a backup into a scratch database and compares every table's row count; the last run compared 4 tables and 883 rows and they matched (`docs/restore-drill.json`).
 - No staging deployment is live yet: the branch and the Vercel project exist and the deploy is scheduled.
+
+## Numbers on the page (22 Dec 2026)
+
+Every figure the interface draws uses Western digits with a fixed `en-US` format. Before this, the
+chart axis took its numbers from the browser's locale, which produced Eastern Arabic numerals next to
+Latin ones and clipped the tick labels. The chart helper now sets `Chart.defaults.locale` and a tick
+formatter in one place, so a label cannot come out in a different script or width from its neighbours.
+
+The interface is English only. That is a limit, stated on the status page rather than left for a
+visitor to discover.
