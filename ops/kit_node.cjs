@@ -197,18 +197,41 @@ function installExpress(app, opts) {
     return _f.createReadStream(file).pipe(res);
   });
   // One JSON access-log line per request, carrying the request id the app already sets.
+  // Latency and error counters, kept in a bounded ring so the numbers cost nothing to read and
+  // nothing to keep. They are per process since it started: a serverless host runs several of them
+  // and recycles them, so the response says so instead of implying a fleet-wide figure.
+  const METRICS = { startedAt: new Date().toISOString(), latencies: [], errors: 0, requests: 0 };
+  const pct = (sorted, p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))] : null);
+
   app.use((req, res, next) => {
     const started = process.hrtime.bigint();
     res.on('finish', () => {
+      const ms = Number((process.hrtime.bigint() - started) / 1000000n);
+      METRICS.requests += 1;
+      if (res.statusCode >= 500) METRICS.errors += 1;
+      METRICS.latencies.push(ms);
+      if (METRICS.latencies.length > 1000) METRICS.latencies.shift();
       log('info', 'request', {
         requestId: req.id || req.requestId || res.getHeader('X-Request-ID') || '',
         method: req.method,
         path: req.originalUrl || req.url,
         status: res.statusCode,
-        ms: Number((process.hrtime.bigint() - started) / 1000000n),
+        ms: ms,
       });
     });
     next();
+  });
+
+  app.get('/api/metrics', (req, res) => {
+    // Same shape on every project: what this process served, and how slow it was.
+    const sorted = METRICS.latencies.slice().sort((a, b) => a - b);
+    res.set('Cache-Control', 'no-store').json({
+      process: { startedAt: METRICS.startedAt, uptimeSeconds: Math.round(process.uptime()) },
+      requests: METRICS.requests,
+      errors5xx: METRICS.errors,
+      latencyMs: { p50: pct(sorted, 50), p95: pct(sorted, 95), p99: pct(sorted, 99), sample: sorted.length },
+      note: 'per process since it started, not a fleet-wide figure: a serverless host runs several instances and recycles them',
+    });
   });
 
   app.get('/health', async (req, res) => {

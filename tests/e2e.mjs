@@ -41,6 +41,17 @@ await check('health reports its checks', async () => {
     assert(r.json.checks === undefined || typeof r.json.checks === 'object', 'checks not an object');
 });
 
+await check('/api/metrics reports p50 and p95 from this process', async () => {
+    await get('/health');
+    const r = await get('/api/metrics');
+    assert(r.status === 200, `status ${r.status}`);
+    assert(r.json && r.json.latencyMs, `body ${r.text.slice(0, 160)}`);
+    assert(typeof r.json.requests === 'number' && r.json.requests >= 1, 'no request count');
+    assert(typeof r.json.errors5xx === 'number', 'no error count');
+    assert(r.json.latencyMs.p50 !== null && r.json.latencyMs.p95 !== null, 'no percentiles');
+    assert(r.json.latencyMs.p95 >= r.json.latencyMs.p50, 'p95 below p50');
+});
+
 await check('status.json is served and is valid JSON', async () => {
     const r = await get('/status.json');
     assert(r.status === 200, `status ${r.status}`);
