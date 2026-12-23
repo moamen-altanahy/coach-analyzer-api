@@ -1,17 +1,17 @@
 {
   "generated": true,
-  "generatedAt": "2026-12-21T06:16:50.604Z",
-  "commit": "baf91ca93ae8df8ca8dab0bd9d8582b2c4c8af70",
+  "generatedAt": "2026-12-23T04:48:34.911Z",
+  "commit": "a20e0eb05de2c145e3f1248927c2f647ad6c8a94",
   "branch": "main",
-  "runId": "50741600541",
-  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/50741600541",
+  "runId": "51250245590",
+  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/51250245590",
   "tests": {
     "unit": 27,
     "integration": 0,
-    "e2e": 10,
+    "e2e": 11,
     "skipped": 0,
-    "total": 37,
-    "passed": 37,
+    "total": 38,
+    "passed": 38,
     "failed": 0,
     "valid": true
   },
@@ -22,7 +22,7 @@
     "lines": 97.2
   },
   "load": {
-    "p95Ms": 19.9,
+    "p95Ms": 18.8,
     "requests": 200,
     "errors": 0,
     "rateLimited": 0
@@ -34,7 +34,7 @@
     "moderate": 0,
     "low": 0,
     "total": 0,
-    "at": "2026-12-21"
+    "at": "2026-12-23"
   },
   "whatsNew": [
     "A production status page at /status showing the CI numbers and a live health probe.",
@@ -42,5 +42,14 @@
     "JSON access logs with the request id, next to the existing hardening headers.",
     "An internal error sink at /api/errors with a summary endpoint.",
     "CI on GitHub Actions with coverage, end-to-end checks, a load test and the status numbers committed back."
-  ]
+  ],
+  "staging": {
+    "url": "https://coach-analyzer-staging.vercel.app",
+    "checkedAt": "2026-12-23T04:48:34.911Z",
+    "ok": true,
+    "httpStatus": 200,
+    "commit": "69b0996af975",
+    "database": true,
+    "reason": null
+  }
 }
