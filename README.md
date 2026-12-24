@@ -63,6 +63,8 @@ Swagger UI is served at `/docs` (spec at `/openapi.json`). Open it, tap a route,
 
 `npm install --omit=dev` then `npm start` (reads `PORT`). `render.yaml` describes the Render free web service. The read-only SQLite file `db/coach.db` is part of the repo.
 
+**Where the data lives.** With `DATABASE_URL` set the API reads Postgres; without it, it reads the SQLite file. Both paths sit behind the same two helpers, so a route never knows which answered. On Postgres the first request creates `db/schema.postgres.sql` and loads the rows from `db/coach.db` in a single transaction — `CREATE ... IF NOT EXISTS`, every insert `ON CONFLICT DO NOTHING`, and the load only runs when the table is empty, so a restart or a second process cannot duplicate rows. `/health` reports which driver answered, and asks for `sqlite_version()` only on SQLite.
+
 ## API routes (JSON)
 
 Every route runs its own SQL against `db/coach.db` on every request. Nothing is read
