@@ -1,28 +1,28 @@
 {
   "generated": true,
-  "generatedAt": "2026-12-24T10:07:32.768Z",
-  "commit": "65a5ed0a625aa4d686614d8af3b2148ab90a7106",
+  "generatedAt": "2026-12-24T10:10:56.626Z",
+  "commit": "f7e7096e73cdf6a3d60740041aa061667d719b5f",
   "branch": "main",
-  "runId": "51562179068",
-  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/51562179068",
+  "runId": "51562751199",
+  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/51562751199",
   "tests": {
-    "unit": 30,
+    "unit": 32,
     "integration": 0,
     "e2e": 11,
     "skipped": 0,
-    "total": 41,
-    "passed": 41,
+    "total": 43,
+    "passed": 43,
     "failed": 0,
     "valid": true
   },
   "coverage": {
-    "statements": 93.71,
-    "branches": 83.01,
-    "functions": 96,
-    "lines": 93.71
+    "statements": 89.79,
+    "branches": 80.18,
+    "functions": 96.15,
+    "lines": 89.79
   },
   "load": {
-    "p95Ms": 15.7,
+    "p95Ms": 25.7,
     "requests": 200,
     "errors": 0,
     "rateLimited": 0
@@ -45,7 +45,7 @@
   ],
   "staging": {
     "url": "https://coach-analyzer-staging.vercel.app",
-    "checkedAt": "2026-12-24T10:07:32.768Z",
+    "checkedAt": "2026-12-24T10:10:56.627Z",
     "ok": true,
     "httpStatus": 200,
     "commit": "0f597c7469e3",
