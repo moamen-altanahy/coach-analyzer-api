@@ -298,6 +298,8 @@ app.get("/api/health", route((req, res) => {
                              (SELECT count(*) FROM clubs)  AS clubs`);
   res.json({
     status: "ok",
+    // Which build answered, so a deployed page can be tied to a commit.
+    commit: String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT || "dev").slice(0, 12),
     request_id: req.requestId,
     driver,
     database: path.relative(path.join(APP_DIR, ".."), DB_PATH),
