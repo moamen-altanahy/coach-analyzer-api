@@ -13,7 +13,12 @@
           "node_modules/swagger-ui-dist/**",
           "status.json",
           "ops/**",
-          "docs/walkthrough-video.mp4"
+          "docs/walkthrough-video.mp4",
+          "node_modules/pg/**",
+          "node_modules/pg-*/**",
+          "node_modules/postgres-*/**",
+          "node_modules/split2/**",
+          "node_modules/xtend/**"
         ]
       }
     }

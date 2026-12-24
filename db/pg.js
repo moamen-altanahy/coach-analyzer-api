@@ -11,6 +11,9 @@
 
 const fs = require("fs");
 const path = require("path");
+// Required at the top so the bundler traces it: a require inside a function is not always followed,
+// and the first deploy shipped without the driver and died on load.
+const { Pool } = require("pg");
 
 function toDollar(sql) {
   let n = 0;
@@ -19,8 +22,8 @@ function toDollar(sql) {
 
 function openPostgres(url, { sqliteFile, schemaFile, PoolClass } = {}) {
   // PoolClass lets a test stand in for the driver without needing a server.
-  const Pool = PoolClass || require("pg").Pool;
-  const pool = new Pool({
+  const PoolImpl = PoolClass || Pool;
+  const pool = new PoolImpl({
     connectionString: url,
     ssl: /sslmode=require|neon\.tech/.test(url) ? { rejectUnauthorized: false } : undefined,
     max: 4,
