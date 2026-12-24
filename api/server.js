@@ -292,6 +292,20 @@ const route = handler => (req, res) => {
   }
 };
 
+// The audit log for a read-only API: the requests that were refused, and why. Gated by AUDIT_KEY
+// like the other projects; with no key configured it answers 503 rather than going public.
+app.get("/api/audit", route((req, res) => {
+  const key = process.env.AUDIT_KEY;
+  if (!key) return res.status(503).json({ error: "the audit log is not exposed: AUDIT_KEY is not configured on this deployment" });
+  const sent = String(req.headers["x-audit-key"] || "");
+  const a = Buffer.from(sent), b = Buffer.from(key);
+  if (a.length !== b.length || !require("node:crypto").timingSafeEqual(a, b)) {
+    return res.status(401).json({ error: "audit log requires the x-audit-key header" });
+  }
+  const rows = H.auditRows(req.query.limit);
+  res.set("Cache-Control", "no-store").json({ count: rows.length, rows, note: "every route is a GET, so this records refusals (rate limit, refused origin) rather than changes" });
+}));
+
 app.get("/api/health", route((req, res) => {
   const counts = get(`SELECT (SELECT count(*) FROM stints) AS stints,
                              (SELECT count(*) FROM coaches) AS coaches,

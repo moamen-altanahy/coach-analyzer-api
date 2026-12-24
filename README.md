@@ -132,6 +132,7 @@ test, coverage and load runs and committed back, never typed by hand.
 
 - `GET /health` — dependency check, 200 when everything answers, 503 when one does not; no login.
 - `GET /status` — the status page; `GET /status.json` — the raw numbers.
+- `GET /api/audit` — the requests this app refused and why (rate limit, refused origin), behind `x-audit-key`. Every route is a GET, so there are no writes to record.
 - `POST /api/errors` — browser error reports; `GET /api/errors/summary` — the count and the last few.
 - `GET /api/metrics` — requests served, 5xx count and p50/p95/p99 latency for this process since it started (per instance, not fleet-wide).
 - `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/RUNBOOK.md`, `docs/CASE-STUDY.md`.

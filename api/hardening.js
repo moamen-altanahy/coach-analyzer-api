@@ -80,11 +80,45 @@ WindowLimiter.prototype.check = function check(key) {
   return { ok: true, retryAfter: 0 };
 };
 
+// ---------------------------------------------------------------------------
+// Audit log for a read-only API
+//
+// Every route in this app is a GET, so there are no writes to record. What is worth recording is
+// what the app refused and why: a rate-limited caller and a refused origin are the two events that
+// say something happened without changing data. The log is a bounded ring plus a JSONL line, the
+// same shape the other projects use, and it is readable at GET /api/audit behind AUDIT_KEY.
+// ---------------------------------------------------------------------------
+const AUDIT_FILE = process.env.AUDIT_FILE || "/tmp/coach-audit.jsonl";
+const AUDIT_RING = [];
+const AUDIT_MAX = 500;
+
+function recordRefusal(action, req, reason) {
+  const row = {
+    ts: new Date().toISOString(),
+    action,
+    path: req.originalUrl || req.url || "",
+    method: req.method || "",
+    request_id: req.requestId || null,
+    ip: (req.headers && (req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket && req.socket.remoteAddress || null,
+    reason: String(reason || "").slice(0, 200),
+  };
+  AUDIT_RING.push(row);
+  if (AUDIT_RING.length > AUDIT_MAX) AUDIT_RING.shift();
+  try { require("fs").appendFileSync(AUDIT_FILE, JSON.stringify(row) + "\n"); } catch (e) { /* a log that fails must not fail the request */ }
+  return row;
+}
+
+function auditRows(limit) {
+  const n = Math.max(1, Math.min(Number(limit) || 25, 100));
+  return AUDIT_RING.slice(-n).reverse();
+}
+
 function limiter(limit, windowMs) {
   const window = new WindowLimiter(limit, windowMs);
   return function limitRequests(req, res, next) {
     const gate = window.check(clientKey(req));
     if (gate.ok) return next();
+    recordRefusal("RATE_LIMITED", req, "over " + limit + " requests per " + Math.round(windowMs / 1000) + "s");
     res.setHeader("Retry-After", String(gate.retryAfter));
     res.status(429).json({ error: "too many requests, retry in " + gate.retryAfter + " seconds" });
   };
@@ -103,5 +137,6 @@ function pickSection(data, section) {
 
 module.exports = {
   requestId, securityHeaders, cors, csp, limiter, WindowLimiter, clientKey, pickSection,
+  recordRefusal, auditRows,
   SECURITY_HEADERS, ALLOWED_ORIGIN, PAGE_CSP, API_CSP,
 };

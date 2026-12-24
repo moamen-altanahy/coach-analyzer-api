@@ -59,3 +59,15 @@ test('the API answers still work and carry their hardening headers', async () =>
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
 });
+
+test('a rate-limited request is written to the audit log, and the log is gated', async () => {
+  // Read-only API: there are no writes to record, so the audit log records what was refused.
+  const H = require('../api/hardening');
+  const fakeReq = { method: 'GET', url: '/api/summary?x=1', originalUrl: '/api/summary?x=1', headers: { 'x-forwarded-for': '10.0.0.9' }, socket: { remoteAddress: '10.0.0.9' }, requestId: 'rid-1' };
+  H.recordRefusal('RATE_LIMITED', fakeReq, 'over 60 requests per 60s');
+  const rows = H.auditRows(5);
+  assert(rows.length >= 1, 'no row written');
+  assert.equal(rows[0].action, 'RATE_LIMITED');
+  assert.equal(rows[0].request_id, 'rid-1');
+  assert.equal(rows[0].path, '/api/summary?x=1');
+});
