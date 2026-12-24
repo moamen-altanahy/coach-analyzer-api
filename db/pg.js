@@ -17,8 +17,9 @@ function toDollar(sql) {
   return sql.replace(/\?/g, () => "$" + (++n));
 }
 
-function openPostgres(url, { sqliteFile, schemaFile } = {}) {
-  const { Pool } = require("pg");
+function openPostgres(url, { sqliteFile, schemaFile, PoolClass } = {}) {
+  // PoolClass lets a test stand in for the driver without needing a server.
+  const Pool = PoolClass || require("pg").Pool;
   const pool = new Pool({
     connectionString: url,
     ssl: /sslmode=require|neon\.tech/.test(url) ? { rejectUnauthorized: false } : undefined,

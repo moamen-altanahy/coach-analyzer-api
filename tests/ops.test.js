@@ -79,3 +79,44 @@ test('the SQL is rewritten for Postgres without changing what it asks for', asyn
   assert.equal(toDollar('SELECT * FROM stints WHERE coach_id = ? AND club_id = ?'), 'SELECT * FROM stints WHERE coach_id = $1 AND club_id = $2');
   assert.equal(toDollar('SELECT 1'), 'SELECT 1');
 });
+
+test('seeding twice does not duplicate rows and does not crash on existing tables', async () => {
+  // The first visitor after a deploy can be the one that triggers the load, and a restart can
+  // trigger it again. Both cases must end with the same row counts.
+  const { openPostgres } = require('../db/pg');
+  const path = require('path');
+  const calls = [];
+  let stints = 0;
+  const FakePool = function () {
+    return {
+      query: async (sql) => {
+        calls.push(String(sql).replace(/\s+/g, ' ').slice(0, 4000));
+        if (/^SELECT count\(\*\)::int AS n FROM stints/.test(String(sql))) return { rows: [{ n: stints }] };
+        if (/^INSERT INTO stints/i.test(String(sql))) stints += 1;
+        return { rows: [] };
+      },
+      connect: async () => ({
+        query: async (sql) => {
+          calls.push(String(sql).replace(/\s+/g, ' ').slice(0, 4000));
+          if (/^INSERT INTO stints/i.test(String(sql))) stints += 1;
+          return { rows: [] };
+        },
+        release: () => {},
+      }),
+    };
+  };
+  const opts = { sqliteFile: path.join(__dirname, '..', 'db', 'coach.db'),
+                 schemaFile: path.join(__dirname, '..', 'db', 'schema.postgres.sql'), PoolClass: FakePool };
+  const db = openPostgres('postgres://stub/stub', opts);
+  await db.all('SELECT 1');
+  const creates1 = calls.filter((c) => /CREATE TABLE IF NOT EXISTS/i.test(c)).length;
+  const inserts1 = calls.filter((c) => /^INSERT INTO stints/i.test(c)).length;
+  assert(creates1 >= 1, 'schema not created');
+  assert(inserts1 > 0, 'rows not loaded into an empty database');
+  const db2 = openPostgres('postgres://stub/stub', opts);
+  await db2.all('SELECT 1');
+  const creates2 = calls.filter((c) => /CREATE TABLE IF NOT EXISTS/i.test(c)).length - creates1;
+  const inserts2 = calls.filter((c) => /^INSERT INTO stints/i.test(c)).length - inserts1;
+  assert(creates2 >= 1, 'the schema statement must be safe to run again');
+  assert.equal(inserts2, 0, 'a second start loaded the rows again');
+});
