@@ -120,3 +120,40 @@ test('seeding twice does not duplicate rows and does not crash on existing table
   assert(creates2 >= 1, 'the schema statement must be safe to run again');
   assert.equal(inserts2, 0, 'a second start loaded the rows again');
 });
+
+test('a missing postgres driver leaves the app serving, and says why', async () => {
+  // The first deploy answered FUNCTION_INVOCATION_FAILED on every route because the driver was not
+  // bundled. The require is guarded now: the app keeps answering and /api/health reports the reason.
+  const source = require('fs').readFileSync(require('path').join(__dirname, '..', 'api', 'server.js'), 'utf8');
+  assert(/try\s*{\s*\n\s*pgdb = require\("\.\.\/db\/pg"\)/.test(source), 'the postgres require is not guarded');
+  assert(/postgres_error: pgError/.test(source), '/health does not report the reason');
+});
+
+test('a deployment told to use Postgres and unable to reach it answers 503 with the reason', async () => {
+  // Serving SQLite while DATABASE_URL is set looks healthy and is not. This runs the real server in
+  // a child process pointed at a port nothing listens on, and reads what a monitor would see.
+  const { spawn } = require('node:child_process');
+  const path = require('node:path');
+  const port = 4747;
+  const child = spawn(process.execPath, [path.join(__dirname, '..', 'api', 'server.js')], {
+    env: Object.assign({}, process.env, { PORT: String(port), DATABASE_URL: 'postgres://127.0.0.1:1/none', AUDIT_KEY: 'k' }),
+    stdio: 'ignore',
+  });
+  try {
+    let body = null, status = 0;
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 150));
+      try {
+        const res = await fetch(`http://127.0.0.1:${port}/api/health`);
+        status = res.status;
+        body = await res.json();
+        break;
+      } catch (e) { /* not listening yet */ }
+    }
+    assert(status === 503, `expected 503, got ${status}`);
+    assert.equal(body.status, 'degraded');
+    assert(/postgres/i.test(body.reason || ''), `no reason: ${JSON.stringify(body).slice(0, 200)}`);
+  } finally {
+    child.kill('SIGKILL');
+  }
+});

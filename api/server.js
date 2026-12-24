@@ -303,7 +303,11 @@ app.use("/api", H.limiter(Number(process.env.RATE_LIMIT || 120), 60 * 1000));
 // Mounted before the /api 404 so /api/errors is answered here.
 kit.installExpress(app, {
   appName: "Coach Analyzer",
-  dbCheck: async () => { await get("SELECT 1 AS x"); },
+  dbCheck: async () => {
+    const trouble = postgresTrouble();
+    if (trouble) throw new Error(trouble);
+    await get("SELECT 1 AS x");
+  },
   statusFile: path.join(APP_DIR, "..", "status.json"),
 });
 
@@ -333,10 +337,46 @@ app.get("/api/audit", route(async (req, res) => {
   res.set("Cache-Control", "no-store").json({ count: rows.length, rows, note: "every route is a GET, so this records refusals (rate limit, refused origin) rather than changes" });
 }));
 
+// A deployment that was told to use Postgres and cannot must say so with a failing status: serving
+// SQLite while DATABASE_URL is set looks healthy on the page and is not. SQLite alone (no
+// DATABASE_URL) is the honest local case and stays 200.
+function postgresTrouble() {
+  if (!process.env.DATABASE_URL) return null;
+  if (pgError) return "DATABASE_URL is set but the driver did not load: " + pgError;
+  if (!pgdb) return "DATABASE_URL is set but no Postgres connection was opened";
+  return null;
+}
+
 app.get("/api/health", route(async (req, res) => {
-  const counts = await get(`SELECT (SELECT count(*) FROM stints) AS stints,
+  const trouble = postgresTrouble();
+  if (trouble) {
+    return res.status(503).json({
+      status: "degraded",
+      commit: String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT || "dev").slice(0, 12),
+      request_id: req.requestId,
+      driver,
+      database: "sqlite fallback",
+      reason: trouble,
+      counts: null,
+    });
+  }
+  let counts;
+  try {
+    counts = await get(`SELECT (SELECT count(*) FROM stints) AS stints,
                              (SELECT count(*) FROM coaches) AS coaches,
                              (SELECT count(*) FROM clubs)  AS clubs`);
+  } catch (err) {
+    // Postgres is configured but did not answer: that is a failing health check with a reason, not a
+    // generic 500 and not a quiet fallback.
+    return res.status(503).json({
+      status: "degraded",
+      commit: String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT || "dev").slice(0, 12),
+      request_id: req.requestId,
+      driver,
+      reason: "postgres did not answer: " + String((err && err.message) || err).slice(0, 160),
+      counts: null,
+    });
+  }
   res.json({
     status: "ok",
     // Which build answered, so a deployed page can be tied to a commit.
