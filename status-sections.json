@@ -9,8 +9,8 @@
     "api": "https://coach-analyzer.vercel.app/docs"
   },
   "security": {
-    "audit": null,
-    "note": "Read-only API: there are no writes to audit. Pending by design, and the reason is that there is nothing to record.",
+    "audit": "/api/audit (behind x-audit-key)",
+    "note": "Read-only API: there are no writes to audit, so the log records what the app refused and why (a rate-limited caller, with path, request id, client and the limit that was hit).",
     "rateLimit": "per client, from the environment (RATE_LIMIT / WRITE_LIMIT_PER_HOUR)",
     "evidence": [
       {
