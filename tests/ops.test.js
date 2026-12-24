@@ -71,3 +71,11 @@ test('a rate-limited request is written to the audit log, and the log is gated',
   assert.equal(rows[0].request_id, 'rid-1');
   assert.equal(rows[0].path, '/api/summary?x=1');
 });
+
+test('the SQL is rewritten for Postgres without changing what it asks for', async () => {
+  // The same statement runs on both databases: `?` becomes `$n`, and COLLATE NOCASE (SQLite only)
+  // is dropped. A drift here would only show up on one of the two, which is why it is pinned.
+  const { toDollar } = require('../db/pg');
+  assert.equal(toDollar('SELECT * FROM stints WHERE coach_id = ? AND club_id = ?'), 'SELECT * FROM stints WHERE coach_id = $1 AND club_id = $2');
+  assert.equal(toDollar('SELECT 1'), 'SELECT 1');
+});

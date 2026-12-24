@@ -19,6 +19,7 @@
   "dependencies": {
     "express": "^4.19.2",
     "serverless-http": "^4.0.0",
-    "swagger-ui-dist": "^5.36.0"
+    "swagger-ui-dist": "^5.36.0",
+    "pg": "^8.13.1"
   }
 }

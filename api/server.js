@@ -35,7 +35,16 @@ function openDatabase(file) {
   }
 }
 
-const { db, driver } = openDatabase(DB_PATH);
+// Postgres when the deployment has a connection string, SQLite otherwise. Both expose the same two
+// async helpers, so a route never knows which one answered.
+const pgdb = process.env.DATABASE_URL
+  ? require("../db/pg").openPostgres(process.env.DATABASE_URL, {
+      sqliteFile: DB_PATH,
+      schemaFile: path.join(APP_DIR, "..", "db", "schema.postgres.sql"),
+    })
+  : null;
+const { db, driver: sqliteDriver } = pgdb ? { db: null, driver: null } : openDatabase(DB_PATH);
+const driver = pgdb ? "postgres" : sqliteDriver;
 
 // ---------------------------------------------------------------------------
 // small query helpers
@@ -46,9 +55,18 @@ function statement(sql) {
   if (!s) { s = db.prepare(sql); statements.set(sql, s); }
   return s;
 }
+// SQLite orders text case-insensitively only when told to; Postgres has no COLLATE NOCASE, so the
+// same ordering whitelists are written once and stripped on the way to Postgres.
+const dialectSql = sql => (pgdb ? String(sql).replace(/\s*COLLATE\s+NOCASE/gi, "") : sql);
+
 const plain = row => { const out = {}; for (const k in row) out[k] = row[k]; return out; };
-const all = (sql, ...params) => statement(sql).all(...params).map(plain);
-const get = (sql, ...params) => { const r = statement(sql).get(...params); return r === undefined ? null : plain(r); };
+const all = async (sql, ...params) =>
+  pgdb ? pgdb.all(dialectSql(sql), params) : statement(sql).all(...params).map(plain);
+const get = async (sql, ...params) => {
+  if (pgdb) return pgdb.get(dialectSql(sql), params);
+  const r = statement(sql).get(...params);
+  return r === undefined ? null : plain(r);
+};
 
 class HttpError extends Error {
   constructor(status, message, field) { super(message); this.status = status; this.field = field; }
@@ -128,13 +146,13 @@ const STINT_SORTS = {
 // /api/stats: the whole document, rebuilt from SQL (the page calls this one)
 // ---------------------------------------------------------------------------
 const statsQueries = {
-  meta: () => {
-    const rows = all("SELECT key, value FROM meta");
+  meta: async () => {
+    const rows = await all("SELECT key, value FROM meta");
     const out = {};
     for (const r of rows) out[r.key] = r.value;
     return out;
   },
-  summary: () => get(`
+  summary: async () => await get(`
     SELECT
       (SELECT count(*) FROM stints) AS stints,
       (SELECT count(*) FROM coaches) AS coaches,
@@ -146,28 +164,28 @@ const statsQueries = {
       (${MEDIAN_DAYS_ALL}) AS median_permanent_stint_days,
       (SELECT min(start_date) FROM stints) AS earliest_stint_start,
       (SELECT max(start_date) FROM stints) AS latest_stint_start`),
-  perCoach: () => all(`
+  perCoach: async () => await all(`
     SELECT c.id AS coach_id, c.name AS coach,
            count(*) AS stints, count(DISTINCT s.club_id) AS clubs, sum(s.duration_days) AS total_days
     FROM stints s JOIN coaches c ON c.id = s.coach_id
     GROUP BY c.id`),
-  clubsAll: () => all(`
+  clubsAll: async () => await all(`
     SELECT cl.id AS club_id, cl.name AS club, count(*) AS stints,
            count(DISTINCT s.coach_id) AS coaches, sum(s.is_caretaker) AS caretaker_stints,
            round(avg(CASE WHEN s.is_caretaker = 0 THEN s.duration_days END), 0) AS avg_permanent_stint_days
     FROM stints s JOIN clubs cl ON cl.id = s.club_id
     GROUP BY cl.id`),
-  longest: n => all(`
+  longest: async n => await all(`
     SELECT c.name AS coach, cl.name AS club, s.start_date, s.end_date, s.duration_days, s.is_current
     FROM stints s JOIN coaches c ON c.id = s.coach_id JOIN clubs cl ON cl.id = s.club_id
     WHERE s.is_caretaker = 0
     ORDER BY s.duration_days DESC, s.id DESC LIMIT ?`, n),
-  shortest: n => all(`
+  shortest: async n => await all(`
     SELECT c.name AS coach, cl.name AS club, s.start_date, s.end_date, s.duration_days
     FROM stints s JOIN coaches c ON c.id = s.coach_id JOIN clubs cl ON cl.id = s.club_id
     WHERE s.is_caretaker = 0
     ORDER BY s.duration_days ASC, s.id ASC LIMIT ?`, n),
-  byDecade: () => all(`
+  byDecade: async () => await all(`
     WITH perm AS (
       SELECT (CAST(strftime('%Y', start_date) AS INTEGER) / 10) * 10 AS decade, duration_days,
              ROW_NUMBER() OVER (PARTITION BY (CAST(strftime('%Y', start_date) AS INTEGER) / 10) * 10
@@ -184,11 +202,11 @@ const statsQueries = {
     SELECT started.decade, started.stints_started, med.median_permanent_days
     FROM started LEFT JOIN med ON med.decade = started.decade
     ORDER BY started.decade`),
-  nationalities: () => all(`
+  nationalities: async () => await all(`
     SELECT nationality, count(*) AS coaches FROM coaches
     WHERE nationality IS NOT NULL GROUP BY nationality
     ORDER BY coaches DESC, nationality LIMIT 10`),
-  clubStability: () => all(`
+  clubStability: async () => await all(`
     WITH agg AS (
       SELECT club_id, count(*) AS stints, count(DISTINCT coach_id) AS coaches, sum(is_caretaker) AS caretaker_stints,
              CAST(strftime('%Y', min(start_date)) AS INTEGER) AS first_season,
@@ -210,7 +228,7 @@ const statsQueries = {
            round(100.0 * agg.caretaker_stints / agg.stints, 1) AS caretaker_share_pct
     FROM agg JOIN clubs cl ON cl.id = agg.club_id LEFT JOIN med ON med.club_id = agg.club_id
     ORDER BY coaches_per_season DESC, club`),
-  cohorts: () => all(`
+  cohorts: async () => await all(`
     WITH firsts AS (
       SELECT coach_id, min(start_date) AS first_start FROM stints GROUP BY coach_id
     ), co AS (
@@ -231,31 +249,31 @@ const statsQueries = {
            round(100.0 * sum(co.active) / count(*), 1) AS still_active_share_pct
     FROM co JOIN med ON med.cohort = co.cohort
     GROUP BY co.cohort ORDER BY co.cohort`),
-  perYear: () => all(`
+  perYear: async () => await all(`
     SELECT CAST(strftime('%Y', start_date) AS INTEGER) AS year, count(*) AS appointments, sum(is_caretaker) AS caretakers
     FROM stints GROUP BY year ORDER BY year`),
 };
 
-function statsDocument() {
-  const perCoach = statsQueries.perCoach();
-  const clubs = statsQueries.clubsAll();
+async function statsDocument() {
+  const perCoach = await statsQueries.perCoach();
+  const clubs = await statsQueries.clubsAll();
   const byStints = [...perCoach].sort((a, b) => b.stints - a.stints || b.clubs - a.clubs);
   const byClubs = [...perCoach].sort((a, b) => b.clubs - a.clubs || b.stints - a.stints);
   const clubsByCoaches = [...clubs].sort((a, b) => b.coaches - a.coaches || b.stints - a.stints);
   return {
-    meta: statsQueries.meta(),
-    summary: statsQueries.summary(),
+    meta: await statsQueries.meta(),
+    summary: await statsQueries.summary(),
     most_stints_per_coach: byStints.slice(0, 10),
     most_clubs_per_coach: byClubs.slice(0, 10),
-    longest_stints: statsQueries.longest(10),
-    shortest_permanent_stints: statsQueries.shortest(10),
+    longest_stints: await statsQueries.longest(10),
+    shortest_permanent_stints: await statsQueries.shortest(10),
     clubs_most_coaches: clubsByCoaches.slice(0, 10),
     clubs_all: clubsByCoaches,
-    by_decade: statsQueries.byDecade(),
-    coach_nationalities: statsQueries.nationalities(),
-    club_stability: statsQueries.clubStability(),
-    coach_cohorts: statsQueries.cohorts(),
-    appointments_per_year: statsQueries.perYear(),
+    by_decade: await statsQueries.byDecade(),
+    coach_nationalities: await statsQueries.nationalities(),
+    club_stability: await statsQueries.clubStability(),
+    coach_cohorts: await statsQueries.cohorts(),
+    appointments_per_year: await statsQueries.perYear(),
   };
 }
 
@@ -276,13 +294,13 @@ app.use("/api", H.limiter(Number(process.env.RATE_LIMIT || 120), 60 * 1000));
 // Mounted before the /api 404 so /api/errors is answered here.
 kit.installExpress(app, {
   appName: "Coach Analyzer",
-  dbCheck: () => { get("SELECT 1 AS x"); },
+  dbCheck: async () => { await get("SELECT 1 AS x"); },
   statusFile: path.join(APP_DIR, "..", "status.json"),
 });
 
-const route = handler => (req, res) => {
+const route = handler => async (req, res) => {
   try {
-    handler(req, res);
+    await handler(req, res);
   } catch (err) {
     if (err instanceof HttpError || (err && err.status >= 400 && err.status < 500)) {
       return res.status(err.status).json({ error: err.message, field: err.field });
@@ -294,7 +312,7 @@ const route = handler => (req, res) => {
 
 // The audit log for a read-only API: the requests that were refused, and why. Gated by AUDIT_KEY
 // like the other projects; with no key configured it answers 503 rather than going public.
-app.get("/api/audit", route((req, res) => {
+app.get("/api/audit", route(async (req, res) => {
   const key = process.env.AUDIT_KEY;
   if (!key) return res.status(503).json({ error: "the audit log is not exposed: AUDIT_KEY is not configured on this deployment" });
   const sent = String(req.headers["x-audit-key"] || "");
@@ -306,8 +324,8 @@ app.get("/api/audit", route((req, res) => {
   res.set("Cache-Control", "no-store").json({ count: rows.length, rows, note: "every route is a GET, so this records refusals (rate limit, refused origin) rather than changes" });
 }));
 
-app.get("/api/health", route((req, res) => {
-  const counts = get(`SELECT (SELECT count(*) FROM stints) AS stints,
+app.get("/api/health", route(async (req, res) => {
+  const counts = await get(`SELECT (SELECT count(*) FROM stints) AS stints,
                              (SELECT count(*) FROM coaches) AS coaches,
                              (SELECT count(*) FROM clubs)  AS clubs`);
   res.json({
@@ -317,17 +335,17 @@ app.get("/api/health", route((req, res) => {
     request_id: req.requestId,
     driver,
     database: path.relative(path.join(APP_DIR, ".."), DB_PATH),
-    sqlite_version: get("SELECT sqlite_version() AS v").v,
+    sqlite_version: pgdb ? null : (await get("SELECT sqlite_version() AS v")).v,
     counts,
   });
 }));
 
-app.get("/api/meta", route((req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(statsQueries.meta(), req.query.section)); }));
+app.get("/api/meta", route(async (req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(await statsQueries.meta(), req.query.section)); }));
 
-app.get("/api/summary", route((req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(statsQueries.summary(), req.query.section)); }));
+app.get("/api/summary", route(async (req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(await statsQueries.summary(), req.query.section)); }));
 
 // GET /api/coaches?q=&limit=&offset=&sort=
-app.get("/api/coaches", route((req, res) => {
+app.get("/api/coaches", route(async (req, res) => {
   const q = textParam(req.query.q, "q", { max: 80 });
   const limit = intParam(req.query.limit, "limit", { def: 25, min: 1, max: 200 });
   const offset = intParam(req.query.offset, "offset", { def: 0, min: 0 });
@@ -336,8 +354,8 @@ app.get("/api/coaches", route((req, res) => {
   const where = q === null ? "" : "WHERE c.name LIKE ? ESCAPE '\\'";
   const filter = q === null ? [] : ["%" + escapeLike(q) + "%"];
 
-  const total = get("SELECT count(*) AS total FROM coaches c " + where, ...filter).total;
-  const coaches = all(`
+  const total = (await get("SELECT count(*) AS total FROM coaches c " + where, ...filter)).total;
+  const coaches = await all(`
     SELECT c.id, c.name, c.nationality,
            count(s.id) AS stints, count(DISTINCT s.club_id) AS clubs, sum(s.duration_days) AS total_days,
            min(s.start_date) AS first_start, max(s.start_date) AS last_start
@@ -351,18 +369,18 @@ app.get("/api/coaches", route((req, res) => {
 }));
 
 // GET /api/coaches/:id  -> coach + his stints joined with clubs
-app.get("/api/coaches/:id", route((req, res) => {
+app.get("/api/coaches/:id", route(async (req, res) => {
   const id = intParam(req.params.id, "id", { min: 1 });
-  const coach = get("SELECT id, name, nationality, wiki_url FROM coaches WHERE id = ?", id);
+  const coach = await get("SELECT id, name, nationality, wiki_url FROM coaches WHERE id = ?", id);
   if (!coach) throw new HttpError(404, "coach " + id + " not found");
 
-  const totals = get(`
+  const totals = await get(`
     SELECT count(*) AS stints, count(DISTINCT club_id) AS clubs, sum(duration_days) AS total_days,
            sum(is_caretaker) AS caretaker_stints, sum(1 - is_caretaker) AS permanent_stints,
            max(duration_days) AS longest_stint_days
     FROM stints WHERE coach_id = ?`, id);
 
-  const stints = all(`
+  const stints = await all(`
     SELECT s.id, cl.id AS club_id, cl.name AS club, s.start_date, s.end_date,
            s.duration_days, s.is_caretaker, s.is_current
     FROM stints s JOIN clubs cl ON cl.id = s.club_id
@@ -373,12 +391,12 @@ app.get("/api/coaches/:id", route((req, res) => {
 }));
 
 // GET /api/clubs?sort=coaches&limit=&offset=
-app.get("/api/clubs", route((req, res) => {
+app.get("/api/clubs", route(async (req, res) => {
   const limit = intParam(req.query.limit, "limit", { def: 25, min: 1, max: 200 });
   const offset = intParam(req.query.offset, "offset", { def: 0, min: 0 });
   const orderBy = sortParam(req.query.sort, "sort", CLUB_SORTS);
-  const total = get("SELECT count(*) AS total FROM clubs").total;
-  const clubs = all(`
+  const total = (await get("SELECT count(*) AS total FROM clubs")).total;
+  const clubs = await all(`
     SELECT cl.id, cl.name, count(*) AS stints, count(DISTINCT s.coach_id) AS coaches,
            sum(s.is_caretaker) AS caretaker_stints,
            round(avg(CASE WHEN s.is_caretaker = 0 THEN s.duration_days END), 0) AS avg_permanent_stint_days,
@@ -391,13 +409,13 @@ app.get("/api/clubs", route((req, res) => {
 }));
 
 // GET /api/clubs/:name -> club + the coaches who managed it
-app.get("/api/clubs/:name", route((req, res) => {
+app.get("/api/clubs/:name", route(async (req, res) => {
   const name = textParam(req.params.name, "name", { max: 80 });
   if (name === null) throw new HttpError(400, "name is required", "name");
-  const club = get("SELECT id, name, wiki_url FROM clubs WHERE name = ? COLLATE NOCASE", name);
+  const club = await get("SELECT id, name, wiki_url FROM clubs WHERE name = ? COLLATE NOCASE", name);
   if (!club) throw new HttpError(404, "club " + JSON.stringify(name) + " not found");
 
-  const totals = get(`
+  const totals = await get(`
     SELECT count(*) AS stints, count(DISTINCT coach_id) AS coaches, sum(is_caretaker) AS caretaker_stints,
            round(avg(CASE WHEN is_caretaker = 0 THEN duration_days END), 0) AS avg_permanent_stint_days,
            min(start_date) AS first_stint_start, max(start_date) AS latest_stint_start,
@@ -405,14 +423,14 @@ app.get("/api/clubs/:name", route((req, res) => {
            CAST(strftime('%Y', max(start_date)) AS INTEGER) AS last_season
     FROM stints WHERE club_id = ?`, club.id);
 
-  const median = get(`
+  const median = await get(`
     SELECT avg(duration_days) AS median_permanent_stint_days FROM (
       SELECT duration_days FROM stints WHERE club_id = ? AND is_caretaker = 0 ORDER BY duration_days
       LIMIT 2 - (SELECT count(*) FROM stints WHERE club_id = ? AND is_caretaker = 0) % 2
       OFFSET (SELECT (count(*) - 1) / 2 FROM stints WHERE club_id = ? AND is_caretaker = 0)
     )`, club.id, club.id, club.id);
 
-  const coaches = all(`
+  const coaches = await all(`
     SELECT c.id, c.name, c.nationality, count(*) AS stints, sum(s.duration_days) AS total_days,
            sum(s.is_caretaker) AS caretaker_stints,
            min(s.start_date) AS first_start, max(s.start_date) AS last_start
@@ -425,7 +443,7 @@ app.get("/api/clubs/:name", route((req, res) => {
 }));
 
 // GET /api/stints?club=&min_days=&caretaker=&limit=&offset=&sort=
-app.get("/api/stints", route((req, res) => {
+app.get("/api/stints", route(async (req, res) => {
   const club = textParam(req.query.club, "club", { max: 80 });
   const minDays = intParam(req.query.min_days, "min_days", { min: 0 });
   const caretaker = intParam(req.query.caretaker, "caretaker", { min: 0, max: 1 });
@@ -441,12 +459,12 @@ app.get("/api/stints", route((req, res) => {
   if (caretaker !== null) { where.push("s.is_caretaker = ?"); params.push(caretaker); }
   const whereSql = where.length ? "WHERE " + where.join(" AND ") : "";
 
-  const total = get(`
+  const total = (await get(`
     SELECT count(*) AS total FROM stints s
     JOIN coaches c ON c.id = s.coach_id JOIN clubs cl ON cl.id = s.club_id
-    ${whereSql}`, ...params).total;
+    ${whereSql}`, ...params)).total;
 
-  const stints = all(`
+  const stints = await all(`
     SELECT s.id, c.id AS coach_id, c.name AS coach, cl.id AS club_id, cl.name AS club,
            s.start_date, s.end_date, s.duration_days, s.is_caretaker, s.is_current
     FROM stints s JOIN coaches c ON c.id = s.coach_id JOIN clubs cl ON cl.id = s.club_id
@@ -458,7 +476,7 @@ app.get("/api/stints", route((req, res) => {
 }));
 
 // whole document, computed by the queries above (keeps web/index.html working)
-app.get("/api/stats", route((req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(statsDocument(), req.query.section)); }));
+app.get("/api/stats", route(async (req, res) => { res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300"); res.json(H.pickSection(await statsDocument(), req.query.section)); }));
 
 // ---------------------------------------------------------------------------
 // /docs: Swagger UI generated from api/openapi.json (build: node scripts/build-openapi.js)
