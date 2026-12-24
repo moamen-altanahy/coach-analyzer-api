@@ -37,12 +37,21 @@ function openDatabase(file) {
 
 // Postgres when the deployment has a connection string, SQLite otherwise. Both expose the same two
 // async helpers, so a route never knows which one answered.
-const pgdb = process.env.DATABASE_URL
-  ? require("../db/pg").openPostgres(process.env.DATABASE_URL, {
+// If Postgres is asked for but its driver cannot load, the app still serves from SQLite and says why
+// in /health: a missing module must not take every route down.
+let pgError = null;
+let pgdb = null;
+if (process.env.DATABASE_URL) {
+  try {
+    pgdb = require("../db/pg").openPostgres(process.env.DATABASE_URL, {
       sqliteFile: DB_PATH,
       schemaFile: path.join(APP_DIR, "..", "db", "schema.postgres.sql"),
-    })
-  : null;
+    });
+  } catch (err) {
+    pgError = String((err && err.message) || err).slice(0, 200);
+    console.error("postgres requested but the driver did not load:", pgError);
+  }
+}
 const { db, driver: sqliteDriver } = pgdb ? { db: null, driver: null } : openDatabase(DB_PATH);
 const driver = pgdb ? "postgres" : sqliteDriver;
 
@@ -334,9 +343,10 @@ app.get("/api/health", route(async (req, res) => {
     commit: String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT || "dev").slice(0, 12),
     request_id: req.requestId,
     driver,
-    database: path.relative(path.join(APP_DIR, ".."), DB_PATH),
+    database: pgdb ? "postgres" : path.relative(path.join(APP_DIR, ".."), DB_PATH),
     sqlite_version: pgdb ? null : (await get("SELECT sqlite_version() AS v")).v,
     counts,
+    postgres_error: pgError,
   });
 }));
 
