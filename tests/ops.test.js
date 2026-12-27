@@ -62,7 +62,7 @@ test('the API answers still work and carry their hardening headers', async () =>
 
 test('a rate-limited request is written to the audit log, and the log is gated', async () => {
   // Read-only API: there are no writes to record, so the audit log records what was refused.
-  const H = require('../api/hardening');
+  const H = require('../lib/hardening');
   const fakeReq = { method: 'GET', url: '/api/summary?x=1', originalUrl: '/api/summary?x=1', headers: { 'x-forwarded-for': '10.0.0.9' }, socket: { remoteAddress: '10.0.0.9' }, requestId: 'rid-1' };
   H.recordRefusal('RATE_LIMITED', fakeReq, 'over 60 requests per 60s');
   const rows = H.auditRows(5);
@@ -125,7 +125,9 @@ test('a missing postgres driver leaves the app serving, and says why', async () 
   // The first deploy answered FUNCTION_INVOCATION_FAILED on every route because the driver was not
   // bundled. The require is guarded now: the app keeps answering and /api/health reports the reason.
   const source = require('fs').readFileSync(require('path').join(__dirname, '..', 'api', 'server.js'), 'utf8');
-  assert(/try\s*{\s*\n\s*pgdb = require\("\.\.\/db\/pg"\)/.test(source), 'the postgres require is not guarded');
+  // The guard is the shape, not the quoting: the require sits inside a try block, and a driver that
+  // does not load leaves the app serving. The file is compiled from src/api/server.ts, so match both.
+  assert(/try\s*{[\s\S]{0,240}require\(['"]\.\.\/db\/pg['"]\)/.test(source), 'the postgres require is not guarded');
   assert(/postgres_error: pgError/.test(source), '/health does not report the reason');
 });
 

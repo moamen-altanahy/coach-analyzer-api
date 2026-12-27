@@ -34,13 +34,19 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Typecheck the TypeScript sources
+        run: npm run typecheck
+
+      - name: Build the TypeScript sources into the files the app and the tests load
+        run: npm run build
+
       - name: Prepare the database
         run: echo 'no database to prepare for this project'
 
       - name: Unit and integration tests with coverage
         env:
           RATE_LIMIT: '120'
-        run: npx --yes c8@10 --reporter=json-summary --reporter=text --reports-dir=coverage --include='api/server.js' node scripts/test-run.mjs tests/*.test.js
+        run: npx --yes c8@10 --reporter=json-summary --reporter=text --reports-dir=coverage --include='api/server.js' --include='lib/**/*.js' node scripts/test-run.mjs tests/*.test.js
 
       - name: Start the app
         run: |

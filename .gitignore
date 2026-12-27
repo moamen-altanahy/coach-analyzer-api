@@ -14,3 +14,4 @@ e2e.log
 node_modules/
 *.log
 status.json.tmp
+dist/

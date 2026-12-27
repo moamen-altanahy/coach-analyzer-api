@@ -14,12 +14,16 @@ export interface ApiRequest extends IncomingMessage {
   headers: Record<string, string | string[] | undefined>;
   requestId?: string;
   query?: Record<string, unknown>;
+  params?: Record<string, string>;
+  path?: string;
 }
 
 export interface ApiResponse extends ServerResponse {
   setHeader(name: string, value: string | number): this;
   status(code: number): ApiResponse;
+  set(name: string, value: string): ApiResponse;
   json(body: unknown): ApiResponse;
+  sendFile(file: string): ApiResponse;
   end(cb?: () => void): this;
 }
 

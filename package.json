@@ -14,12 +14,17 @@
     "test:ci": "node scripts/test-run.mjs 'tests/*.test.js'",
     "test:e2e": "node tests/e2e.mjs",
     "load": "node scripts/load-test.mjs",
-    "status": "node scripts/status-report.mjs"
+    "status": "node scripts/status-report.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/copy-build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "express": "^4.19.2",
     "pg": "^8.23.1",
     "serverless-http": "^4.0.0",
     "swagger-ui-dist": "^5.36.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }
