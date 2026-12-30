@@ -70,7 +70,8 @@
     "cache": "cache headers on the read endpoints"
   },
   "media": {
-    "caseStudy": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/CASE-STUDY.md"
+    "caseStudy": "https://github.com/moamen-altanahy/coach-analyzer-api/blob/main/docs/CASE-STUDY.md",
+    "video": "/demo/video"
   },
   "numbersUrl": "https://raw.githubusercontent.com/moamen-altanahy/coach-analyzer-api/main/status.json",
   "limits": [
