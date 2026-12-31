@@ -1,0 +1,128 @@
+{
+  "slug": "coach-analyzer-api",
+  "title": {
+    "en": "Coaching spells: 521 stints across 306 coaches and 51 clubs",
+    "ar": "فترات التدريب: 521 فترة لـ306 مدرب و51 نادي"
+  },
+  "sub": {
+    "en": "Every stint in the dataset with its length in days, joined to the club and coach dimensions.",
+    "ar": "كل فترة تدريب في الداتاسِت بطولها بالأيام، متوصّلة بجدول الأندية والمدربين."
+  },
+  "fact": "fact_stint.csv",
+  "measure": "duration_days",
+  "measure_label": {
+    "en": "days in post",
+    "ar": "أيام في المنصب"
+  },
+  "date_key": "start_date_key",
+  "series_label": {
+    "en": "spells starting by month",
+    "ar": "فترات بدأت بالشهر"
+  },
+  "bars": {
+    "dim": "club_id",
+    "value": "duration_days",
+    "top": 8,
+    "join": {
+      "file": "dim_club.csv",
+      "on": "club_id",
+      "label": "name"
+    }
+  },
+  "bars_label": {
+    "en": "days in post by club",
+    "ar": "أيام في المنصب بالنادي"
+  },
+  "slices": {
+    "col": "is_caretaker",
+    "value": "duration_days"
+  },
+  "slices_label": {
+    "en": "caretaker vs permanent",
+    "ar": "مؤقت ولا دائم"
+  },
+  "kpis": [
+    {
+      "kind": "count",
+      "of": "stint_id",
+      "label": {
+        "en": "spells",
+        "ar": "فترة"
+      }
+    },
+    {
+      "kind": "count",
+      "of": "coach_id",
+      "label": {
+        "en": "coaches",
+        "ar": "مدرب"
+      }
+    },
+    {
+      "kind": "count",
+      "of": "club_id",
+      "label": {
+        "en": "clubs",
+        "ar": "نادي"
+      }
+    },
+    {
+      "kind": "mean",
+      "col": "duration_days",
+      "label": {
+        "en": "average spell",
+        "ar": "متوسط الفترة"
+      },
+      "hint": {
+        "en": "days",
+        "ar": "يوم"
+      }
+    },
+    {
+      "kind": "ratio",
+      "col": "is_current",
+      "label": {
+        "en": "still in post",
+        "ar": "لسه في المنصب"
+      },
+      "fmt": "pct"
+    }
+  ],
+  "table": {
+    "cols": [
+      "stint_id",
+      "club_id",
+      "start_date_key",
+      "duration_days",
+      "duration_years"
+    ],
+    "sort": "duration_days",
+    "n": 8
+  },
+  "labels": {
+    "stint_id": {
+      "en": "spell",
+      "ar": "الفترة"
+    },
+    "club_id": {
+      "en": "club",
+      "ar": "النادي"
+    },
+    "start_date_key": {
+      "en": "started",
+      "ar": "بدأت"
+    },
+    "duration_days": {
+      "en": "days",
+      "ar": "أيام"
+    },
+    "duration_years": {
+      "en": "years",
+      "ar": "سنين"
+    }
+  },
+  "foot": {
+    "en": "",
+    "ar": ""
+  }
+}
