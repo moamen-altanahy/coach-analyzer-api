@@ -1,0 +1,307 @@
+coach_id,name,nationality
+1,George Graham,Scotland
+2,Stewart Houston,Scotland
+3,Bruce Rioch,Scotland
+4,Pat Rice,Northern Ireland
+5,Arsène Wenger,France
+6,Unai Emery,Spain
+7,Freddie Ljungberg,Sweden
+8,Mikel Arteta,Spain
+9,Ron Atkinson,England
+10,Jim Barron,England
+11,Brian Little,England
+12,John Gregory,England
+13,John Deehan,England
+14,Stuart Gray,England
+15,Graham Taylor,England
+16,David O'Leary,Republic of Ireland
+17,Martin O'Neill,Northern Ireland
+18,Kevin MacDonald,Scotland
+19,Gérard Houllier,France
+20,Gary McAllister,Scotland
+21,Alex McLeish,Scotland
+22,Paul Lambert,Scotland
+23,Scott Marshall,Scotland
+24,Tim Sherwood,England
+25,Rémi Garde,France
+26,Eric Black,Scotland
+27,Dean Smith,England
+28,Steven Gerrard,England
+29,Aaron Danks,England
+30,Danny Wilson,Northern Ireland
+31,Steve Bruce,England
+32,Kenny Dalglish,Scotland
+33,Ray Harford,England
+34,Tony Parkes,England
+35,Roy Hodgson,England
+36,Brian Kidd,England
+37,Graeme Souness,Scotland
+38,Mark Hughes,Wales
+39,Paul Ince,England
+40,Sam Allardyce,England
+41,Steve Kean,Scotland
+42,Ian Holloway,England
+43,Roy McFarland,England
+44,Colin Todd,England
+45,Sammy Lee,England
+46,Archie Knox,Scotland
+47,Gary Megson,England
+48,Owen Coyle,Republic of Ireland
+49,Eddie Howe,England
+50,Scott Parker,England
+51,Gary O'Neil,England
+52,Andoni Iraola,Spain
+53,Marco Rose,Germany
+54,Paul Jewell,England
+55,Chris Hutchings,England
+56,Stuart McCall,Scotland
+57,Jim Jefferies,Scotland
+58,Thomas Frank,Denmark
+59,Keith Andrews,Republic of Ireland
+60,Chris Hughton,Republic of Ireland
+61,Graham Potter,England
+62,Roberto De Zerbi,Italy
+63,Fabian Hürzeler,Germany
+64,Brian Laws,England
+65,Sean Dyche,England
+66,Mike Jackson,England
+67,Vincent Kompany,Belgium
+68,Malky Mackay,Scotland
+69,David Kerslake,England
+70,Ole Gunnar Solskjær,Norway
+71,Neil Warnock,England
+72,Alan Curbishley,England
+73,Iain Dowie,Northern Ireland
+74,Les Reed,England
+75,Alan Pardew,England
+76,Ian Porterfield,Scotland
+77,David Webb,England
+78,Glenn Hoddle,England
+79,Ruud Gullit,Netherlands
+80,Gianluca Vialli,Italy
+81,Graham Rix,England
+82,Ray Wilkins,England
+83,Claudio Ranieri,Italy
+84,José Mourinho,Portugal
+85,Avram Grant,Israel
+86,Luiz Felipe Scolari,Brazil
+87,Guus Hiddink,Netherlands
+88,Carlo Ancelotti,Italy
+89,André Villas-Boas,Portugal
+90,Roberto Di Matteo,Italy
+91,Rafael Benítez,Spain
+92,Steve Holland,England
+93,Antonio Conte,Italy
+94,Maurizio Sarri,Italy
+95,Frank Lampard,England
+96,Thomas Tuchel,Germany
+97,Bruno Saltor,Spain
+98,Mauricio Pochettino,Argentina
+99,Enzo Maresca,Italy
+100,Calum McFarlane,England
+101,Liam Rosenior,England
+102,Xabi Alonso,Spain
+103,Bobby Gould,England
+104,Phil Neal,England
+105,Gordon Strachan,Scotland
+106,Steve Coppell,England
+107,Alan Smith,England
+108,Attilio Lombardo,Italy
+109,Tomas Brolin,Sweden
+110,Ron Noades,England
+111,Ray Lewington,England
+112,Keith Millen,England
+113,Tony Pulis,Wales
+114,Frank de Boer,Netherlands
+115,Patrick Vieira,France
+116,Paddy McCarthy,Republic of Ireland
+117,Oliver Glasner,Austria
+118,Pierre Sage,France
+119,Jim Smith,England
+120,Billy McEwan,Scotland
+121,Billy Davies,Scotland
+122,Howard Kendall,England
+123,Jimmy Gabriel,Scotland
+124,Mike Walker,Wales
+125,Joe Royle,England
+126,Dave Watson,England
+127,Walter Smith,Scotland
+128,David Moyes,Scotland
+129,Roberto Martínez,Spain
+130,David Unsworth,England
+131,Ronald Koeman,Netherlands
+132,Marco Silva,Portugal
+133,Duncan Ferguson,Scotland
+134,Leighton Baines,England
+135,Jean Tigana,France
+136,Chris Coleman,Wales
+137,Lawrie Sanchez,Northern Ireland
+138,Martin Jol,Netherlands
+139,René Meulensteen,Netherlands
+140,Felix Magath,Germany
+141,Slaviša Jokanović,Serbia
+142,Álvaro Arbeloa,Spain
+143,David Wagner,United States
+144,Mark Hudson,England
+145,Jan Siewert,Germany
+146,Phil Brown,England
+147,Mike Phelan,England
+148,Sergej Jakirović,Bosnia and Herzegovina
+149,John Lyall,England
+150,Paul Goddard,England
+151,John Wark,Scotland
+152,George Burley,Scotland
+153,Kieran McKenna,Northern Ireland
+154,Howard Wilkinson,England
+155,Terry Venables,England
+156,Peter Reid,England
+157,Eddie Gray,Scotland
+158,Marcelo Bielsa,Argentina
+159,Jesse Marsch,United States
+160,Michael Skubala,England
+161,Javi Gracia,Spain
+162,Daniel Farke,Germany
+163,Mark McGhee,Scotland
+164,Peter Taylor,England
+165,Dave Bassett,England
+166,Micky Adams,England
+167,Nigel Pearson,England
+168,Craig Shakespeare,England
+169,Michael Appleton,England
+170,Claude Puel,France
+171,Adam Sadler,England
+172,Mike Stowell,England
+173,Brendan Rodgers,Northern Ireland
+174,Steve Cooper,Wales
+175,Ben Dawson,England
+176,Ruud van Nistelrooy,Netherlands
+177,Roy Evans,England
+178,Phil Thompson,England
+179,Jürgen Klopp,Germany
+180,Arne Slot,Netherlands
+181,Rob Edwards,Wales
+182,Tony Book,England
+183,Brian Horton,England
+184,Alan Ball,England
+185,Kevin Keegan,England
+186,Stuart Pearce,England
+187,Sven-Göran Eriksson,Sweden
+188,Roberto Mancini,Italy
+189,Manuel Pellegrini,Chile
+190,Pep Guardiola,Spain
+191,Alex Ferguson,Scotland
+192,Ryan Giggs,Wales
+193,Louis van Gaal,Netherlands
+194,Michael Carrick,England
+195,Ralf Rangnick,Germany
+196,Erik ten Hag,Netherlands
+197,Ruben Amorim,Portugal
+198,Darren Fletcher,Scotland
+199,Lennie Lawrence,England
+200,Bryan Robson,England
+201,Steve McClaren,England
+202,Gareth Southgate,England
+203,Aitor Karanka,Spain
+204,Steve Agnew,England
+205,Terry McDermott,England
+206,Steve Clarke,Scotland
+207,Bobby Robson,England
+208,John Carver,England
+209,Glenn Roeder,England
+210,Joe Kinnear,Republic of Ireland
+211,Alan Shearer,England
+212,Graeme Jones,England
+213,Matthias Jaissle,Germany
+214,Nigel Worthington,Northern Ireland
+215,Neil Adams,England
+216,Alex Neil,Scotland
+217,Brian Clough,England
+218,Frank Clark,England
+219,Nuno Espírito Santo,Portugal
+220,Ange Postecoglou,Australia
+221,Vítor Pereira,Portugal
+222,Harry Redknapp,England
+223,Velimir Zajec,Croatia
+224,Alain Perrin,France
+225,Joe Jordan,Scotland
+226,Tony Adams,England
+227,Paul Hart,England
+228,Gerry Francis,England
+229,Mark Bowen,Wales
+230,Kevin Bond,England
+231,Chris Ramsey,England
+232,Brian McDermott,England
+233,Nigel Adkins,England
+234,Chris Wilder,England
+235,Paul Heckingbottom,England
+236,Trevor Francis,England
+237,David Pleat,England
+238,Peter Shreeves,Wales
+239,Ian Branfoot,England
+240,Dave Merrington,England
+241,Dave Jones,England
+242,Steve Wigley,England
+243,Paul Sturrock,Scotland
+244,Mauricio Pellegrino,Argentina
+245,Kelvin Davis,England
+246,Ralph Hasenhüttl,Austria
+247,Rubén Sellés,Spain
+248,Nathan Jones,Wales
+249,Russell Martin,Scotland
+250,Simon Rusk,Scotland
+251,Ivan Jurić,Croatia
+252,Eddie Niedzwiecki,Wales
+253,Mick McCarthy,Republic of Ireland
+254,Kevin Ball,England
+255,Roy Keane,Republic of Ireland
+256,Ricky Sbragia,Scotland
+257,Paolo Di Canio,Italy
+258,Gus Poyet,Uruguay
+259,Dick Advocaat,Netherlands
+260,Régis Le Bris,France
+261,Michael Laudrup,Denmark
+262,Garry Monk,England
+263,Alan Curtis,Wales
+264,Francesco Guidolin,Italy
+265,Bob Bradley,United States
+266,Paul Clement,England
+267,Leon Britton,England
+268,Carlos Carvalhal,Portugal
+269,John Gorman,Scotland
+270,Doug Livermore,England
+271,Ossie Ardiles,Argentina
+272,Steve Perryman,England
+273,Christian Gross,Switzerland
+274,Jacques Santini,France
+275,Clive Allen,England
+276,Alex Inglethorpe,England
+277,Juande Ramos,Spain
+278,Ryan Mason,England
+279,Cristian Stellini,Italy
+280,Igor Tudor,Croatia
+281,Aidy Boothroyd,England
+282,Quique Sánchez Flores,Spain
+283,Walter Mazzarri,Italy
+284,Hayden Mullins,England
+285,Xisco Muñoz,Spain
+286,Frank Burrows,Scotland
+287,Tony Mowbray,England
+288,Keith Downing,England
+289,Pepe Mel,Spain
+290,Alan Irvine,Scotland
+291,Rob Kelly,England
+292,Darren Moore,Jamaica
+293,Slaven Bilić,Croatia
+294,Billy Bonds,England
+295,Trevor Brooking,England
+296,Kevin Keen,England
+297,Gianfranco Zola,Italy
+298,Julen Lopetegui,Spain
+299,Frank Barlow,England
+300,Egil Olsen,Norway
+301,Terry Burton,England
+302,Dave Jones,England
+303,Terry Connor,England
+304,Bruno Lage,Portugal
+305,Steve Davis,England
+306,James Collins,England
