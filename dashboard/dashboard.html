@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coaching spells: 521 stints across 306 coaches and 51 clubs</title>
+<meta name="description" content="A dashboard built from this project's own database export.">
+<style>
+  :root{
+    --bg:#001419; --panel:#001c22; --panel2:#03292b; --card:#0b2f30;
+    --line:rgba(54,155,131,.26); --ink:#f4fbf9; --muted:#93a8a2;
+    --gold:#eccf75; --teal:#369b83; --teal2:#43c2a8; --orange:#f47c2d; --red:#e2725b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(900px 520px at 10% 6%, rgba(0,52,55,.85), transparent 62%),
+      radial-gradient(800px 520px at 94% 92%, rgba(0,44,47,.6), transparent 60%), var(--bg);
+    color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
+    font-variant-numeric:tabular-nums;min-height:100vh}
+  .wrap{max-width:1280px;margin:0 auto;padding:22px 18px 34px}
+  header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+  .mark{font-weight:800;letter-spacing:.14em;font-size:12px;color:var(--gold);text-transform:uppercase}
+  h1{font-size:clamp(20px,2.6vw,29px);margin:4px 0 4px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:13px;max-width:62ch;line-height:1.5}
+  .btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;
+    padding:8px 13px;font:inherit;font-size:13px;cursor:pointer;transition:.18s}
+  .btn:hover{border-color:var(--gold);color:var(--gold)}
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+  .kpi{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:14px;padding:13px 15px;opacity:0;transform:translateY(8px);animation:in .5s forwards}
+  .kpi b{display:block;font-size:clamp(19px,2.4vw,26px);letter-spacing:-.5px;color:var(--gold)}
+  .kpi span{display:block;font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.35}
+  @keyframes in{to{opacity:1;transform:none}}
+  .two{grid-template-columns:1.45fr 1fr}
+  .one{grid-template-columns:1fr}
+  @media(max-width:900px){.two{grid-template-columns:1fr}}
+  .card{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:16px;padding:15px 16px 18px}
+  .card h2{font-size:13px;margin:0 0 12px;color:var(--ink);font-weight:700;letter-spacing:.02em}
+  .card h2 em{font-style:normal;color:var(--muted);font-weight:500;font-size:11.5px;margin-inline-start:8px}
+  .bars{display:grid;gap:9px}
+  .bar{display:grid;grid-template-columns:minmax(84px,28%) 1fr auto;gap:10px;align-items:center;font-size:12.5px}
+  .bar .nm{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .track,.bar .fill{display:block}
+  .bar .track{height:11px;background:rgba(255,255,255,.035);border-radius:6px;overflow:hidden}
+  .bar .fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--teal2));
+    transition:width .9s cubic-bezier(.22,.9,.24,1)}
+  .bar .val{color:var(--ink);font-weight:600}
+  .line{width:100%;height:210px;display:block}
+  .line path.p{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;
+    stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 1.5s .15s forwards}
+  .line path.a{fill:url(#g);opacity:0;animation:fade .9s .5s forwards}
+  .line circle{fill:var(--gold);opacity:0;animation:fade .5s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fade{to{opacity:1}}
+  .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;margin-top:6px}
+  .slice{display:flex;gap:10px;align-items:center;font-size:12.5px;margin-bottom:8px}
+  .dot{width:10px;height:10px;border-radius:3px;flex:none}
+  .slice .v{margin-inline-start:auto;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:start;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  td{padding:7px 8px;border-bottom:1px solid rgba(54,155,131,.12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+  tbody tr{opacity:0;animation:in .45s forwards}
+  footer{margin-top:18px;color:var(--muted);font-size:11.5px;line-height:1.6}
+  footer a{color:var(--teal2)}
+  html[dir=rtl] .bar .fill{background:linear-gradient(270deg,var(--teal),var(--teal2))}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="mark" id="mark">Dashboard</div>
+      <h1 id="title"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <button class="btn" id="lang" type="button">العربية</button>
+  </header>
+
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="grid two" id="two" style="margin-bottom:14px">
+    <section class="card" id="c-series">
+      <h2 id="h-series"></h2>
+      <svg class="line" id="line" viewBox="0 0 640 210" preserveAspectRatio="none"></svg>
+      <div class="axis" id="axis"></div>
+    </section>
+    <section class="card" id="c-slices">
+      <h2 id="h-slices"></h2>
+      <div id="slices"></div>
+    </section>
+  </div>
+
+  <div class="grid one" style="margin-bottom:14px">
+    <section class="card">
+      <h2 id="h-bars"></h2>
+      <div class="bars" id="bars"></div>
+    </section>
+  </div>
+
+  <div class="grid one">
+    <section class="card">
+      <h2 id="h-table"></h2>
+      <div style="overflow-x:auto"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+    </section>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+<script>
+var D = {"slug":"coach-analyzer-api","title":{"en":"Coaching spells: 521 stints across 306 coaches and 51 clubs","ar":"فترات التدريب: 521 فترة لـ306 مدرب و51 نادي"},"sub":{"en":"Every stint in the dataset with its length in days, joined to the club and coach dimensions.","ar":"كل فترة تدريب في الداتاسِت بطولها بالأيام، متوصّلة بجدول الأندية والمدربين."},"measure_label":{"en":"days in post","ar":"أيام في المنصب"},"series":[{"k":"1975-01","v":6697.0},{"k":"1982-07","v":4502.0},{"k":"1984-06","v":3270.0},{"k":"1986-05","v":3205.0},{"k":"1986-11","v":9704.0},{"k":"1988-01","v":2901.0},{"k":"1988-10","v":2892.0},{"k":"1990-02","v":1629.0},{"k":"1990-05","v":1669.0},{"k":"1990-11","v":2144.0},{"k":"1991-04","v":1018.0},{"k":"1991-05","v":1272.0},{"k":"1991-06","v":5513.0},{"k":"1991-07","v":6446.0},{"k":"1991-10","v":1348.0},{"k":"1992-01","v":2698.0},{"k":"1992-02","v":1799.0},{"k":"1992-05","v":388.0},{"k":"1992-06","v":1070.0},{"k":"1993-02","v":85.0},{"k":"1993-05","v":1317.0},{"k":"1993-06","v":2817.0},{"k":"1993-08","v":628.0},{"k":"1993-10","v":479.0},{"k":"1993-12","v":35.0},{"k":"1994-01","v":3147.0},{"k":"1994-05","v":2381.0},{"k":"1994-06","v":1496.0},{"k":"1994-08","v":2464.0},{"k":"1994-11","v":3864.0},{"k":"1994-12","v":3244.0},{"k":"1995-02","v":735.0},{"k":"1995-03","v":2749.0},{"k":"1995-06","v":4748.0},{"k":"1995-07","v":336.0},{"k":"1995-12","v":1624.0},{"k":"1996-01","v":1328.0},{"k":"1996-02","v":1927.0},{"k":"1996-05","v":643.0},{"k":"1996-07","v":333.0},{"k":"1996-08","v":32.0},{"k":"1996-09","v":768.0},{"k":"1996-10","v":8113.0},{"k":"1996-11","v":1770.0},{"k":"1996-12","v":139.0},{"k":"1997-01","v":596.0},{"k":"1997-02","v":379.0},{"k":"1997-04","v":60.0},{"k":"1997-05","v":607.0},{"k":"1997-06","v":1849.0},{"k":"1997-11","v":479.0},{"k":"1998-01","v":894.0},{"k":"1998-02","v":3560.0},{"k":"1998-03","v":94.0},{"k":"1998-04","v":22.0},{"k":"1998-07","v":3176.0},{"k":"1998-08","v":389.0},{"k":"1998-09","v":34.0},{"k":"1998-10","v":2258.0},{"k":"1998-12","v":334.0},{"k":"1999-01","v":131.0},{"k":"1999-06","v":327.0},{"k":"1999-08","v":5.0},{"k":"1999-09","v":1824.0},{"k":"1999-10","v":2749.0},{"k":"1999-12","v":2722.0},{"k":"2000-01","v":425.0},{"k":"2000-03","v":3421.0},{"k":"2000-05","v":724.0},{"k":"2000-06","v":616.0},{"k":"2000-07","v":1020.0},{"k":"2000-09","v":1359.0},{"k":"2000-11","v":413.0},{"k":"2000-12","v":2316.0},{"k":"2001-01","v":1408.0},{"k":"2001-03","v":222.0},{"k":"2001-04","v":902.0},{"k":"2001-05","v":2102.0},{"k":"2001-06","v":3956.0},{"k":"2001-10","v":1273.0},{"k":"2001-12","v":2172.0},{"k":"2002-01","v":455.0},{"k":"2002-02","v":463.0},{"k":"2002-03","v":5870.0},{"k":"2002-04","v":918.0},{"k":"2002-07","v":256.0},{"k":"2002-10","v":151.0},{"k":"2003-03","v":1324.0},{"k":"2003-04","v":1473.0},{"k":"2003-05","v":1156.0},{"k":"2003-09","v":256.0},{"k":"2003-10","v":3190.0},{"k":"2003-11","v":193.0},{"k":"2003-12","v":882.0},{"k":"2004-02","v":20.0},{"k":"2004-03","v":172.0},{"k":"2004-06","v":3538.0},{"k":"2004-08","v":109.0},{"k":"2004-09","v":1866.0},{"k":"2004-10","v":12.0},{"k":"2004-11","v":1762.0},{"k":"2004-12","v":463.0},{"k":"2005-03","v":2099.0},{"k":"2005-04","v":231.0},{"k":"2005-11","v":13.0},{"k":"2005-12","v":1053.0},{"k":"2006-02","v":458.0},{"k":"2006-03","v":85.0},{"k":"2006-05","v":167.0},{"k":"2006-06","v":4305.0},{"k":"2006-08","v":4311.0},{"k":"2006-10","v":972.0},{"k":"2006-11","v":40.0},{"k":"2006-12","v":2526.0},{"k":"2007-04","v":414.0},{"k":"2007-05","v":423.0},{"k":"2007-07","v":332.0},{"k":"2007-09","v":238.0},{"k":"2007-10","v":1177.0},{"k":"2007-11","v":3243.0},{"k":"2007-12","v":922.0},{"k":"2008-01","v":239.0},{"k":"2008-06","v":740.0},{"k":"2008-07","v":223.0},{"k":"2008-09","v":819.0},{"k":"2008-10","v":1437.0},{"k":"2008-12","v":897.0},{"k":"2009-02","v":399.0},{"k":"2009-04","v":53.0},{"k":"2009-05","v":1262.0},{"k":"2009-06","v":3492.0},{"k":"2009-07","v":720.0},{"k":"2009-08","v":1019.0},{"k":"2009-11","v":176.0},{"k":"2009-12","v":2421.0},{"k":"2010-01","v":1355.0},{"k":"2010-03","v":731.0},{"k":"2010-06","v":346.0},{"k":"2010-07","v":1212.0},{"k":"2010-08","v":30.0},{"k":"2010-09","v":1125.0},{"k":"2010-12","v":2139.0},{"k":"2011-01","v":494.0},{"k":"2011-02","v":462.0},{"k":"2011-04","v":29.0},{"k":"2011-05","v":17.0},{"k":"2011-06","v":3873.0},{"k":"2011-11","v":1323.0},{"k":"2011-12","v":483.0},{"k":"2012-01","v":318.0},{"k":"2012-02","v":127.0},{"k":"2012-03","v":262.0},{"k":"2012-06","v":5531.0},{"k":"2012-07","v":528.0},{"k":"2012-10","v":6304.0},{"k":"2012-11","v":1344.0},{"k":"2013-01","v":494.0},{"k":"2013-03","v":804.0},{"k":"2013-05","v":1714.0},{"k":"2013-06","v":3111.0},{"k":"2013-07","v":325.0},{"k":"2013-09","v":16.0},{"k":"2013-10","v":555.0},{"k":"2013-11","v":1483.0},{"k":"2013-12","v":255.0},{"k":"2014-01","v":382.0},{"k":"2014-02","v":889.0},{"k":"2014-04","v":232.0},{"k":"2014-05","v":2002.0},{"k":"2014-06","v":928.0},{"k":"2014-07","v":679.0},{"k":"2014-08","v":135.0},{"k":"2014-12","v":1602.0},{"k":"2015-01","v":2724.0},{"k":"2015-02","v":539.0},{"k":"2015-03","v":201.0},{"k":"2015-06","v":1501.0},{"k":"2015-07","v":591.0},{"k":"2015-10","v":3441.0},{"k":"2015-11","v":1310.0},{"k":"2015-12","v":1242.0},{"k":"2016-01","v":259.0},{"k":"2016-03","v":1271.0},{"k":"2016-05","v":2734.0},{"k":"2016-06","v":845.0},{"k":"2016-07","v":5146.0},{"k":"2016-10","v":1217.0},{"k":"2016-12","v":158.0},{"k":"2017-01","v":491.0},{"k":"2017-02","v":236.0},{"k":"2017-03","v":85.0},{"k":"2017-05","v":3318.0},{"k":"2017-06","v":339.0},{"k":"2017-09","v":1350.0},{"k":"2017-10","v":533.0},{"k":"2017-11","v":490.0},{"k":"2017-12","v":149.0},{"k":"2018-01","v":724.0},{"k":"2018-03","v":264.0},{"k":"2018-04","v":341.0},{"k":"2018-05","v":1693.0},{"k":"2018-06","v":1353.0},{"k":"2018-07","v":337.0},{"k":"2018-10","v":3555.0},{"k":"2018-11","v":106.0},{"k":"2018-12","v":2502.0},{"k":"2019-01","v":214.0},{"k":"2019-02","v":2350.0},{"k":"2019-05","v":1207.0},{"k":"2019-06","v":552.0},{"k":"2019-07","v":1397.0},{"k":"2019-09","v":85.0},{"k":"2019-11","v":538.0},{"k":"2019-12","v":4913.0},{"k":"2020-07","v":27.0},{"k":"2020-12","v":445.0},{"k":"2021-01","v":588.0},{"k":"2021-03","v":75.0},{"k":"2021-04","v":72.0},{"k":"2021-06","v":1232.0},{"k":"2021-07","v":2418.0},{"k":"2021-09","v":819.0},{"k":"2021-10","v":131.0},{"k":"2021-11","v":3735.0},{"k":"2021-12","v":1807.0},{"k":"2022-01","v":487.0},{"k":"2022-02","v":343.0},{"k":"2022-04","v":37.0},{"k":"2022-06","v":1595.0},{"k":"2022-08","v":293.0},{"k":"2022-09","v":1743.0},{"k":"2022-10","v":1552.0},{"k":"2022-11","v":1148.0},{"k":"2023-01","v":710.0},{"k":"2023-02","v":191.0},{"k":"2023-03","v":368.0},{"k":"2023-04","v":173.0},{"k":"2023-05","v":30.0},{"k":"2023-06","v":2344.0},{"k":"2023-07","v":1573.0},{"k":"2023-08","v":494.0},{"k":"2023-12","v":1190.0},{"k":"2024-02","v":829.0},{"k":"2024-06","v":885.0},{"k":"2024-07","v":3173.0},{"k":"2024-10","v":14.0},{"k":"2024-11","v":1162.0},{"k":"2024-12","v":639.0},{"k":"2025-01","v":954.0},{"k":"2025-04","v":48.0},{"k":"2025-06","v":1308.0},{"k":"2025-09","v":441.0},{"k":"2025-10","v":114.0},{"k":"2025-11","v":221.0},{"k":"2026-01","v":422.0},{"k":"2026-02","v":180.0},{"k":"2026-03","v":247.0},{"k":"2026-04","v":64.0},{"k":"2026-06","v":837.0},{"k":"2026-07","v":454.0},{"k":"2026-08","v":120.0},{"k":"2026-11","v":32.0}],"bars":[{"k":"Arsenal","v":14800.0},{"k":"Manchester United","v":14551.0},{"k":"West Ham United","v":13148.0},{"k":"Everton","v":13078.0},{"k":"Liverpool","v":13059.0},{"k":"Chelsea","v":12673.0},{"k":"Newcastle United","v":12667.0},{"k":"Tottenham Hotspur","v":12577.0}],"slices":[{"k":"0","v":343641.0},{"k":"1","v":3683.0}],"kpis":[{"label":{"en":"spells","ar":"فترة"},"value":521,"fmt":"num","hint":{"en":"","ar":""}},{"label":{"en":"coaches","ar":"مدرب"},"value":306,"fmt":"num","hint":{"en":"","ar":""}},{"label":{"en":"clubs","ar":"نادي"},"value":51,"fmt":"num","hint":{"en":"","ar":""}},{"label":{"en":"average spell","ar":"متوسط الفترة"},"value":666.6487523992322,"fmt":"num","hint":{"en":"days","ar":"يوم"}},{"label":{"en":"still in post","ar":"لسه في المنصب"},"value":3.8387715930902107,"fmt":"pct","hint":{"en":"","ar":""}}],"table":{"cols":[{"key":"stint_id","label":{"en":"spell","ar":"الفترة"}},{"key":"club_id","label":{"en":"club","ar":"النادي"}},{"key":"start_date_key","label":{"en":"started","ar":"بدأت"}},{"key":"duration_days","label":{"en":"days","ar":"أيام"}},{"key":"duration_years","label":{"en":"years","ar":"سنين"}}],"rows":[["266","29","1986-11-06","9704","26.57"],["6","1","1996-10-01","7894","21.61"],["321","33","1975-01-06","6697","18.34"],["81","14","1991-07-24","5402","14.79"],["333","34","1982-07-14","4502","12.33"],["161","19","2002-03-15","4096","11.21"],["264","28","2016-07-01","3614","9.89"],["72","12","2012-10-30","3454","9.46"]]},"bars_label":{"en":"days in post by club","ar":"أيام في المنصب بالنادي"},"slices_label":{"en":"caretaker vs permanent","ar":"مؤقت ولا دائم"},"series_label":{"en":"spells starting by month","ar":"فترات بدأت بالشهر"},"foot":{"en":"","ar":""},"counts":{"fact":521,"dims":["dim_club","dim_coach","dim_date"]}};
+var T = {
+  en: {mark:"Dashboard", series:"Over time", slices:"Where it comes from", bars:"Biggest contributors",
+       table:"The rows behind it", lang:"العربية",
+       foot:"Every figure on this page comes from the project's own database, exported to a star schema as CSV: " +
+            D.counts.fact.toLocaleString("en") + " fact rows and " + D.counts.dims.length + " dimension tables. " +
+            "No row on this page was written by hand."},
+  ar: {mark:"لوحة تحكم", series:"على مدار الفترة", slices:"من فين بتيجي", bars:"أكبر المساهمين",
+       table:"الصفوف اللي ورا الأرقام", lang:"English",
+       foot:"كل رقم في الصفحة دي جاي من داتابيز المشروع نفسها، متصدّر كـstar schema في صورة CSV: " +
+            D.counts.fact.toLocaleString("en") + " صف في الجدول الرئيسي و" + D.counts.dims.length + " جدول أبعاد. " +
+            "مفيش صف واحد في الصفحة مكتوب بإيد."}
+};
+var lang = "en";
+try { var s = localStorage.getItem("dash_lang"); if (s === "ar" || s === "en") lang = s; } catch (e) {}
+var COLOURS = ["#43c2a8","#eccf75","#f47c2d","#369b83","#e2725b","#8fb3ff","#c9a0ff","#7fe3c8"];
+
+function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+function nf(v){
+  var a = Math.abs(v), out;
+  if (a >= 1000) out = Math.round(v).toLocaleString("en");
+  else if (a >= 100) out = (Math.round(v * 10) / 10).toString();
+  else out = (Math.round(v * 100) / 100).toString();
+  return lang === "ar" ? ar(out) : out;
+}
+function cell(v){
+  var s = String(v == null ? "" : v);
+  if (/^-?[0-9]+\.[0-9]+$/.test(s)) {
+    var d = parseFloat(s).toLocaleString("en", {minimumFractionDigits:2, maximumFractionDigits:2});
+    return lang === "ar" ? ar(d) : d;
+  }
+  if (/^-?[0-9]+$/.test(s)) return nf(parseFloat(s));
+  if (/^[0-9-]{4,}$/.test(s) && lang === "ar") return ar(s);
+  return s;
+}
+function pick(o){ return (o && (o[lang] || o.en)) || ""; }
+
+function kpis(){
+  var box = document.getElementById("kpis"); box.innerHTML = "";
+  D.kpis.forEach(function(k, i){
+    var d = document.createElement("div"); d.className = "kpi";
+    d.style.animationDelay = (i * 70) + "ms";
+    var b = document.createElement("b"); b.textContent = k.fmt === "pct" ? nf(k.value) + "%" : nf(k.value);
+    var s = document.createElement("span"); s.textContent = pick(k.label) + (pick(k.hint) ? " · " + pick(k.hint) : "");
+    d.appendChild(b); d.appendChild(s); box.appendChild(d);
+  });
+}
+
+function series(){
+  var svg = document.getElementById("line"), ax = document.getElementById("axis");
+  svg.innerHTML = ""; ax.innerHTML = "";
+  if (!D.series.length) { document.getElementById("h-series").textContent = ""; return; }
+  var vals = D.series.map(function(p){ return p.v; });
+  var max = Math.max.apply(null, vals), min = 0, n = D.series.length;
+  var W = 640, H = 210, pad = 10;
+  function X(i){ return n === 1 ? W / 2 : pad + i * (W - pad * 2) / (n - 1); }
+  function Y(v){ return H - pad - (v - min) / (max - min || 1) * (H - pad * 2); }
+  var pts = D.series.map(function(p, i){ return X(i) + "," + Y(p.v); });
+  var defs = '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#eccf75" stop-opacity=".32"/><stop offset="1" stop-color="#eccf75" stop-opacity="0"/></linearGradient></defs>';
+  var area = defs + '<path class="a" d="M' + pts.join(" L") + " L" + X(n - 1) + "," + H + " L" + X(0) + "," + H + ' Z"/>';
+  var path = '<path class="p" d="M' + pts.join(" L") + '"/>';
+  var dots = D.series.map(function(p, i){
+    return '<circle cx="' + X(i) + '" cy="' + Y(p.v) + '" r="3" style="animation-delay:' + (600 + i * 40) + 'ms"><title>' +
+      p.k + ": " + nf(p.v) + "</title></circle>";
+  }).join("");
+  svg.innerHTML = area + path + dots;
+  var step = Math.max(1, Math.round(n / 6));
+  D.series.forEach(function(p, i){ if (i % step === 0 || i === n - 1) {
+    var sp = document.createElement("span"); sp.textContent = p.k; ax.appendChild(sp); } });
+}
+
+function slices(){
+  var box = document.getElementById("slices"); box.innerHTML = "";
+  var tot = D.slices.reduce(function(a, b){ return a + b.v; }, 0) || 1;
+  D.slices.forEach(function(s, i){
+    var row = document.createElement("div"); row.className = "slice";
+    var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLOURS[i % COLOURS.length];
+    var nm = document.createElement("span"); nm.textContent = s.k;
+    var v = document.createElement("span"); v.className = "v"; v.textContent = nf(s.v) + " · " + Math.round(s.v / tot * 100) + "%";
+    row.appendChild(dot); row.appendChild(nm); row.appendChild(v); box.appendChild(row);
+  });
+}
+
+function bars(){
+  var box = document.getElementById("bars"); box.innerHTML = "";
+  var max = Math.max.apply(null, D.bars.map(function(b){ return b.v; })) || 1;
+  D.bars.forEach(function(b, i){
+    var row = document.createElement("div"); row.className = "bar";
+    var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = b.k; nm.title = b.k;
+    var tr = document.createElement("span"); tr.className = "track";
+    var fl = document.createElement("span"); fl.className = "fill";
+    fl.style.background = "linear-gradient(90deg," + COLOURS[i % COLOURS.length] + ",rgba(255,255,255,.35))";
+    tr.appendChild(fl);
+    var val = document.createElement("span"); val.className = "val"; val.textContent = nf(b.v);
+    row.appendChild(nm); row.appendChild(tr); row.appendChild(val); box.appendChild(row);
+    setTimeout(function(){ fl.style.width = Math.max(3, b.v / max * 100) + "%"; }, 60 + i * 70);
+  });
+}
+
+function table(){
+  var th = document.getElementById("thead"), tb = document.getElementById("tbody");
+  th.innerHTML = ""; tb.innerHTML = "";
+  D.table.cols.forEach(function(c){
+    var e = document.createElement("th"); e.textContent = pick(c.label); th.appendChild(e);
+  });
+  D.table.rows.forEach(function(r, i){
+    var tr = document.createElement("tr"); tr.style.animationDelay = (i * 40) + "ms";
+    r.forEach(function(c){ var td = document.createElement("td"); td.textContent = cell(c); tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+}
+
+function apply(){
+  var two = document.getElementById("two"), one = document.getElementById("one");
+  if (!D.series.length) { document.getElementById("c-series").style.display = "none"; }
+  else { document.getElementById("c-series").style.display = ""; }
+  if (!D.slices.length) { document.getElementById("c-slices").style.display = "none"; }
+  else { document.getElementById("c-slices").style.display = ""; }
+  if (!D.series.length || !D.slices.length) { two.style.gridTemplateColumns = "1fr"; }
+  else { two.style.gridTemplateColumns = ""; }
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.getElementById("lang").textContent = T[lang].lang;
+  document.getElementById("mark").textContent = T[lang].mark;
+  document.getElementById("title").textContent = lang === "ar" ? ar(pick(D.title)) : pick(D.title);
+  document.getElementById("sub").textContent = lang === "ar" ? ar(pick(D.sub)) : pick(D.sub);
+  document.getElementById("h-series").innerHTML = T[lang].series + "<em>" + pick(D.measure_label) + "</em>";
+  document.getElementById("h-slices").textContent = T[lang].slices;
+  document.getElementById("h-bars").innerHTML = T[lang].bars + "<em>" + pick(D.bars_label) + "</em>";
+  document.getElementById("h-table").textContent = T[lang].table;
+  document.getElementById("foot").innerHTML = T[lang].foot;
+  kpis(); series(); slices(); bars(); table();
+}
+
+document.getElementById("lang").addEventListener("click", function(){
+  lang = lang === "ar" ? "en" : "ar";
+  try { localStorage.setItem("dash_lang", lang); } catch (e) {}
+  apply();
+});
+apply();
+</script>
+</body>
+</html>
