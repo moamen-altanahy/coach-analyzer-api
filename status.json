@@ -1,17 +1,17 @@
 {
   "generated": true,
-  "generatedAt": "2026-12-30T11:04:43.521Z",
-  "commit": "30e5f57d2b132cbd1d4f9d9fa576e386b9f91630",
+  "generatedAt": "2026-12-31T18:44:24.431Z",
+  "commit": "3cff21b2d92fbb056d3c7fc2890b3d9cfc27fefc",
   "branch": "main",
-  "runId": "52736665568",
-  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/52736665568",
+  "runId": "53019288248",
+  "runUrl": "https://github.com/moamen-altanahy/coach-analyzer-api/actions/runs/53019288248",
   "tests": {
-    "unit": 32,
+    "unit": 35,
     "integration": 0,
     "e2e": 11,
     "skipped": 0,
-    "total": 43,
-    "passed": 43,
+    "total": 46,
+    "passed": 46,
     "failed": 0,
     "valid": true
   },
@@ -22,7 +22,7 @@
     "lines": 86.79
   },
   "load": {
-    "p95Ms": 15.7,
+    "p95Ms": 15,
     "requests": 200,
     "errors": 0,
     "rateLimited": 0
@@ -34,7 +34,7 @@
     "moderate": 0,
     "low": 0,
     "total": 0,
-    "at": "2026-12-30"
+    "at": "2026-12-31"
   },
   "whatsNew": [
     "A production status page at /status showing the CI numbers and a live health probe.",
@@ -45,7 +45,7 @@
   ],
   "staging": {
     "url": "https://coach-analyzer-staging.vercel.app",
-    "checkedAt": "2026-12-30T11:04:43.522Z",
+    "checkedAt": "2026-12-31T18:44:24.431Z",
     "ok": true,
     "httpStatus": 200,
     "commit": "0f597c7469e3",
