@@ -54,7 +54,12 @@
   .line circle{fill:var(--gold);opacity:0;animation:fade .5s forwards}
   @keyframes draw{to{stroke-dashoffset:0}}
   @keyframes fade{to{opacity:1}}
-  .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;margin-top:6px}
+  .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;margin-top:6px;gap:6px}
+  .axis span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:620px){
+    .axis span{font-size:9.5px}
+    .axis span.mid{display:none}
+  }
   .slice{display:flex;gap:10px;align-items:center;font-size:12.5px;margin-bottom:8px}
   .dot{width:10px;height:10px;border-radius:3px;flex:none}
   .slice .v{margin-inline-start:auto;font-weight:600}
@@ -176,9 +181,15 @@ function series(){
       p.k + ": " + nf(p.v) + "</title></circle>";
   }).join("");
   svg.innerHTML = area + path + dots;
-  var step = Math.max(1, Math.round(n / 6));
-  D.series.forEach(function(p, i){ if (i % step === 0 || i === n - 1) {
-    var sp = document.createElement("span"); sp.textContent = p.k; ax.appendChild(sp); } });
+  var wide = window.innerWidth > 620;
+  var step = Math.max(1, Math.round(n / (wide ? 6 : 3)));
+  D.series.forEach(function(p, i){
+    var last = i === n - 1, first = i === 0, mid = i % step === 0;
+    if (!(first || last || (mid && (wide || i === Math.round((n - 1) / 2))))) return;
+    var sp = document.createElement("span");
+    if (!wide && !first && !last) sp.className = "mid";
+    sp.textContent = p.k; ax.appendChild(sp);
+  });
 }
 
 function slices(){
